@@ -54,9 +54,18 @@ struct RootView: View {
         Group {
             if horizontalSizeClass == .regular {
                 NavigationSplitView {
-                    List(OrbitRootSection.allCases, selection: $selectedSection) { section in
-                        Label(section.title, systemImage: section.symbol)
-                            .tag(section)
+                    List {
+                        ForEach(OrbitRootSection.allCases) { section in
+                            Button {
+                                selectedSection = section
+                            } label: {
+                                Label(section.title, systemImage: section.symbol)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .listRowBackground(selectedSection == section ? Color.accentColor.opacity(0.14) : Color.clear)
+                        }
                     }
                     .navigationTitle("Orbit Tasks")
                     .listStyle(.sidebar)
