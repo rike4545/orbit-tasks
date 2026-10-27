@@ -291,6 +291,13 @@ private struct OrbitBannerAdRepresentable: UIViewRepresentable {
             #if DEBUG
             print("OrbitAds: banner failed (\(bannerView.adUnitID ?? "unknown")): \(error.localizedDescription)")
             #endif
+
+            lastRequestedSignature = ""
+            Task { @MainActor [weak self, weak bannerView] in
+                try? await Task.sleep(for: .seconds(8))
+                guard !Task.isCancelled, let self, let bannerView else { return }
+                self.load(bannerView, force: false)
+            }
         }
     }
 }
