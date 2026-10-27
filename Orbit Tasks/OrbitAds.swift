@@ -123,6 +123,13 @@ enum OrbitAds {
     }
 
     @MainActor
+    static func onboardingDidComplete() {
+        // Monetization may start while onboarding is visible; retry now that ads are allowed.
+        OrbitInterstitialAdManager.shared.start()
+        OrbitAppOpenAdManager.shared.start()
+    }
+
+    @MainActor
     static func setUseTestAds(_ enabled: Bool) {
         OrbitAdRuntimeOptions.setUseTestAds(enabled)
         OrbitInterstitialAdManager.shared.adConfigurationDidChange()
@@ -265,7 +272,7 @@ private struct OrbitBannerAdRepresentable: UIViewRepresentable {
             let now = Date()
 
             // Guard against repetitive load thrash from rapid SwiftUI updates.
-            if !force && signature == lastRequestedSignature && now.timeIntervalSince(lastLoadAt) < 2 {
+            if !force && signature == lastRequestedSignature {
                 return
             }
 
@@ -284,6 +291,13 @@ private struct OrbitBannerAdRepresentable: UIViewRepresentable {
             #if DEBUG
             print("OrbitAds: banner failed (\(bannerView.adUnitID ?? "unknown")): \(error.localizedDescription)")
             #endif
+
+            lastRequestedSignature = ""
+            Task { @MainActor [weak self, weak bannerView] in
+                try? await Task.sleep(for: .seconds(8))
+                guard !Task.isCancelled, let self, let bannerView else { return }
+                self.load(bannerView, force: false)
+            }
         }
     }
 }
@@ -661,6 +675,8 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
     }
 
     private func presentIfEligible() {
+        guard !adsRemoved else { return }
+
         #if DEBUG
         if OrbitAdRuntimeOptions.disableAppOpenAdsForDebug {
             return

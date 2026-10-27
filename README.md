@@ -52,3 +52,18 @@ The next high-value engineering areas are:
 Orbit Tasks uses Xcode 27 as its primary development baseline while retaining iOS 26.2 as the deployment target. This follows the compatibility-first approach of adopting the latest SDK and Swift language mode without raising the minimum OS solely for toolchain changes.
 
 The project metadata and shared scheme are marked for Xcode 27, all targets compile in Swift 6 language mode, CI treats Xcode 27 as a required build-and-test gate, and the weekly autonomous maintenance job validates its changes with Xcode 27 before merging.
+
+
+## Adaptive iPhone / wide-screen layout
+
+The compact layout uses the familiar tab bar. Regular-width environments use a sidebar and detail navigation so primary destinations remain accessible on wide or expanded displays, including future dual-pane iPhone form factors. The layout follows SwiftUI size classes rather than hard-coding a device model.
+
+## AdMob configuration and verification
+
+Production ad units configured in `Orbit Tasks/OrbitAds.swift`:
+
+- App open: `ca-app-pub-9917450718827221/1884003552`
+- Banner: `ca-app-pub-9917450718827221/5504772107`
+- Interstitial: `ca-app-pub-9917450718827221/5631676873`
+
+The AdMob application ID is in `OrbitTasks-Info.plist`. Debug builds default to Google's test units; release builds use production units unless the test override is enabled. Actual serving still depends on AdMob unit status, consent/privacy requirements, inventory, and valid app configuration. Verify production serving on a release-like device build with Ad Inspector; simulator test ads do not prove production serving.
