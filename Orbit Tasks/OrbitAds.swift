@@ -288,6 +288,12 @@ private struct OrbitBannerAdRepresentable: UIViewRepresentable {
             #endif
         }
 
+        func bannerViewDidRecordImpression(_ bannerView: BannerView) {
+            #if DEBUG
+            print("OrbitAds: banner impression recorded (\(bannerView.adUnitID ?? "unknown"))")
+            #endif
+        }
+
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: any Error) {
             #if DEBUG
             print("OrbitAds: banner failed (\(bannerView.adUnitID ?? "unknown")): \(error.localizedDescription)")
@@ -564,6 +570,9 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
     func adDidRecordImpression(_ ad: any FullScreenPresentingAd) {
         sessionInterstitialImpressions += 1
         taskCompletionsSinceLastInterstitial = 0
+        #if DEBUG
+        print("OrbitAds: interstitial impression recorded (session \(sessionInterstitialImpressions)/\(sessionInterstitialImpressionCap))")
+        #endif
     }
 
     func ad(_ ad: any FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: any Error) {
