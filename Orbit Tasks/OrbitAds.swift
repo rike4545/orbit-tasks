@@ -82,6 +82,7 @@ private enum OrbitAdConfig {
 
 enum OrbitAds {
     @MainActor private static var hasStartedMonetization = false
+    @MainActor private static var isStartingMonetization = false
 
     static var isUsingTestAds: Bool {
         OrbitAdRuntimeOptions.useTestAds
@@ -111,12 +112,18 @@ enum OrbitAds {
 
     @MainActor
     static func startMonetizationAfterLaunchIfNeeded() async {
-        guard !hasStartedMonetization else { return }
-        hasStartedMonetization = true
+        guard !hasStartedMonetization, !isStartingMonetization else { return }
+        isStartingMonetization = true
 
+        // A cancelled SwiftUI task must not permanently block a later startup attempt.
         try? await Task.sleep(for: .milliseconds(600))
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else {
+            isStartingMonetization = false
+            return
+        }
 
+        hasStartedMonetization = true
+        isStartingMonetization = false
         _ = await MobileAds.shared.start()
         OrbitInterstitialAdManager.shared.start()
         OrbitAppOpenAdManager.shared.start()
@@ -284,6 +291,12 @@ private struct OrbitBannerAdRepresentable: UIViewRepresentable {
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
             #if DEBUG
             print("OrbitAds: banner loaded (\(bannerView.adUnitID ?? "unknown"))")
+            #endif
+        }
+
+        func bannerViewDidRecordImpression(_ bannerView: BannerView) {
+            #if DEBUG
+            print("OrbitAds: banner impression recorded (\(bannerView.adUnitID ?? "unknown"))")
             #endif
         }
 
@@ -563,6 +576,9 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
     func adDidRecordImpression(_ ad: any FullScreenPresentingAd) {
         sessionInterstitialImpressions += 1
         taskCompletionsSinceLastInterstitial = 0
+        #if DEBUG
+        print("OrbitAds: interstitial impression recorded (session \(sessionInterstitialImpressions)/\(sessionInterstitialImpressionCap))")
+        #endif
     }
 
     func ad(_ ad: any FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: any Error) {
@@ -594,9 +610,13 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
     private var lastShownAt: Date?
     private var didEnterBackgroundAt: Date?
     private var hasBackgroundedOnce = false
+    private var consecutiveLoadFailures = 0
+    private var nextLoadAllowedAt = Date.distantPast
+    private var retryLoadTask: Task<Void, Never>?
 
     private let adMaxAge: TimeInterval = 4 * 60 * 60
     private let minIntervalBetweenShows: TimeInterval = 180
+    private let maxLoadRetryDelay: TimeInterval = 180
 
     private override init() {
         super.init()
@@ -745,6 +765,12 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
             appOpenAd = nil
         }
 
+        let now = Date()
+        if !force && now < nextLoadAllowedAt {
+            scheduleRetryLoad(after: nextLoadAllowedAt.timeIntervalSince(now))
+            return
+        }
+
         isLoadingAppOpen = true
         Task { @MainActor [weak self] in
             guard let self else { return }
@@ -756,6 +782,10 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
                 )
 
                 self.isLoadingAppOpen = false
+                self.retryLoadTask?.cancel()
+                self.retryLoadTask = nil
+                self.consecutiveLoadFailures = 0
+                self.nextLoadAllowedAt = .distantPast
                 self.appOpenAd = ad
                 self.loadDate = Date()
                 self.appOpenAd?.fullScreenContentDelegate = self
@@ -765,25 +795,53 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
                 #endif
             } catch {
                 self.isLoadingAppOpen = false
+                self.consecutiveLoadFailures += 1
+                let delay = min(
+                    pow(2, Double(self.consecutiveLoadFailures)) * 2,
+                    self.maxLoadRetryDelay
+                )
+                self.nextLoadAllowedAt = Date().addingTimeInterval(delay)
+                self.scheduleRetryLoad(after: delay)
 
                 #if DEBUG
-                print("OrbitAds: app open failed: \(error.localizedDescription)")
+                print("OrbitAds: app open failed (attempt \(self.consecutiveLoadFailures)); retrying in \(Int(delay))s: \(error.localizedDescription)")
                 #endif
             }
         }
     }
 
+    private func scheduleRetryLoad(after delay: TimeInterval) {
+        retryLoadTask?.cancel()
+
+        let safeDelay = max(1, delay)
+        retryLoadTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(safeDelay))
+            guard !Task.isCancelled else { return }
+            self.loadAppOpenIfNeeded()
+        }
+    }
+
     private func clearState() {
+        retryLoadTask?.cancel()
+        retryLoadTask = nil
         appOpenAd = nil
         isLoadingAppOpen = false
         isPresentingAppOpen = false
         loadDate = nil
         lastShownAt = nil
+        consecutiveLoadFailures = 0
+        nextLoadAllowedAt = .distantPast
     }
 
     func adWillPresentFullScreenContent(_ ad: any FullScreenPresentingAd) {
         isPresentingAppOpen = true
         lastShownAt = Date()
+    }
+
+    func adDidRecordImpression(_ ad: any FullScreenPresentingAd) {
+        #if DEBUG
+        print("OrbitAds: app open impression recorded")
+        #endif
     }
 
     func ad(_ ad: any FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: any Error) {
