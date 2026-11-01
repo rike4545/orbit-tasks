@@ -82,6 +82,7 @@ private enum OrbitAdConfig {
 
 enum OrbitAds {
     @MainActor private static var hasStartedMonetization = false
+    @MainActor private static var isStartingMonetization = false
 
     static var isUsingTestAds: Bool {
         OrbitAdRuntimeOptions.useTestAds
@@ -111,13 +112,18 @@ enum OrbitAds {
 
     @MainActor
     static func startMonetizationAfterLaunchIfNeeded() async {
-        guard !hasStartedMonetization else { return }
-        // Do not mark startup complete until the delayed start actually begins.
-        // Root tasks can be cancelled during navigation or scene changes.
+        guard !hasStartedMonetization, !isStartingMonetization else { return }
+        isStartingMonetization = true
+
+        // A cancelled SwiftUI task must not permanently block a later startup attempt.
         try? await Task.sleep(for: .milliseconds(600))
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else {
+            isStartingMonetization = false
+            return
+        }
 
         hasStartedMonetization = true
+        isStartingMonetization = false
         _ = await MobileAds.shared.start()
         OrbitInterstitialAdManager.shared.start()
         OrbitAppOpenAdManager.shared.start()
