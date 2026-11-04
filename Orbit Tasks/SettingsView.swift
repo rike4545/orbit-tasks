@@ -115,7 +115,7 @@ struct SettingsView: View {
                     } label: {
                         Label("\(L10n.string("settings.remove_ads.button")) (\(price))", systemImage: "cart.badge.plus")
                     }
-                    .disabled(purchases.isPurchasing || purchases.isRestoringPurchases)
+                    .disabled(!purchases.isEntitlementCheckComplete || purchases.isPurchasing || purchases.isRestoringPurchases)
 
                     Text("One-time purchase. Removes banner, interstitial, and app-open ads.")
                         .font(.caption)
@@ -345,7 +345,6 @@ struct SettingsView: View {
         }
         .navigationTitle(L10n.string("nav.settings"))
         .task {
-            await purchases.refreshEntitlements()
             await purchases.loadProducts()
         }
         .onDisappear {
