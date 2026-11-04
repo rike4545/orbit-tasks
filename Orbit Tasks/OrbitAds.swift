@@ -106,6 +106,7 @@ private enum OrbitAdConfig {
 
 enum OrbitAds {
     @MainActor private static var hasStartedMonetization = false
+    @MainActor private static var isStartingMonetization = false
 
     #if DEBUG
     static var isUsingTestAds: Bool {
@@ -128,13 +129,36 @@ enum OrbitAds {
 
     @MainActor
     static func startMonetizationAfterLaunchIfNeeded() async {
-        guard !hasStartedMonetization else { return }
-        hasStartedMonetization = true
+        guard !hasStartedMonetization, !isStartingMonetization else { return }
+        isStartingMonetization = true
 
         try? await Task.sleep(for: .milliseconds(600))
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled else {
+            isStartingMonetization = false
+            return
+        }
 
         _ = await MobileAds.shared.start()
+        isStartingMonetization = false
+        hasStartedMonetization = true
+        startAdManagersIfAllowed()
+    }
+
+    @MainActor
+    static func entitlementDidResolve() {
+        // Entitlements may finish loading before or after the Mobile Ads SDK starts.
+        // Re-attempt startup so a late StoreKit response cannot leave ads permanently idle.
+        if hasStartedMonetization {
+            startAdManagersIfAllowed()
+        } else {
+            Task { @MainActor in
+                await startMonetizationAfterLaunchIfNeeded()
+            }
+        }
+    }
+
+    @MainActor
+    private static func startAdManagersIfAllowed() {
         OrbitInterstitialAdManager.shared.start()
         OrbitAppOpenAdManager.shared.start()
     }
