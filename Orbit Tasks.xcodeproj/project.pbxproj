@@ -206,13 +206,6 @@
 				ja,
 				"zh-Hans",
 				"zh-Hant",
-				ko,
-				id,
-				th,
-				vi,
-				hi,
-				ar,
-				it,
 			);
 			mainGroup = 9347EDFA2F1B4D5A003C2434;
 			minimizedProjectReferenceProxies = 1;
