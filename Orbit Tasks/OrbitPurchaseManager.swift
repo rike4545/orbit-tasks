@@ -2,8 +2,10 @@ import Foundation
 import StoreKit
 import Combine
 
+@MainActor
 enum OrbitMonetizationKeys {
     static let adsRemovedEntitlement = "orbit.adsRemovedEntitlement"
+    static var entitlementResolved = false
 }
 
 @MainActor
@@ -14,6 +16,8 @@ final class OrbitPurchaseManager: ObservableObject {
     @Published private(set) var hasRemovedAds: Bool
     @Published private(set) var isLoadingProducts = false
     @Published private(set) var isPurchasing = false
+    @Published private(set) var isRestoringPurchases = false
+    @Published private(set) var isEntitlementCheckComplete = false
     @Published var statusMessage: String?
 
     private var updatesTask: Task<Void, Never>?
@@ -22,7 +26,6 @@ final class OrbitPurchaseManager: ObservableObject {
         hasRemovedAds = UserDefaults.standard.bool(forKey: OrbitMonetizationKeys.adsRemovedEntitlement)
         OrbitInterstitialAdManager.shared.setAdsRemoved(hasRemovedAds)
         OrbitAppOpenAdManager.shared.setAdsRemoved(hasRemovedAds)
-
         updatesTask = observeTransactionUpdates()
 
         Task {
@@ -35,25 +38,33 @@ final class OrbitPurchaseManager: ObservableObject {
         updatesTask?.cancel()
     }
 
-    var removeAdsPriceText: String {
-        removeAdsProduct?.displayPrice ?? "$4.99"
+    var removeAdsPriceText: String? {
+        removeAdsProduct?.displayPrice
     }
 
     func loadProducts() async {
-        if isLoadingProducts { return }
+        guard !isLoadingProducts else { return }
         isLoadingProducts = true
         defer { isLoadingProducts = false }
 
         do {
             let products = try await Product.products(for: [Self.removeAdsProductID])
-            removeAdsProduct = products.first
+            guard let product = products.first(where: { $0.id == Self.removeAdsProductID }),
+                  product.type == .nonConsumable else {
+                removeAdsProduct = nil
+                statusMessage = "Remove Ads is temporarily unavailable. Please try again later."
+                return
+            }
+            removeAdsProduct = product
+            statusMessage = nil
         } catch {
+            removeAdsProduct = nil
             statusMessage = L10n.string("purchases.status.load_failed")
         }
     }
 
     func purchaseRemoveAds() async {
-        if isPurchasing { return }
+        guard !isPurchasing, !isRestoringPurchases else { return }
         isPurchasing = true
         defer { isPurchasing = false }
 
@@ -71,9 +82,16 @@ final class OrbitPurchaseManager: ObservableObject {
             switch result {
             case .success(let verification):
                 let transaction = try Self.checkVerified(verification)
+                guard transaction.productID == Self.removeAdsProductID,
+                      transaction.revocationDate == nil else {
+                    statusMessage = L10n.string("purchases.status.verify_failed")
+                    return
+                }
                 await transaction.finish()
                 await refreshEntitlements()
-                statusMessage = hasRemovedAds ? L10n.string("purchases.status.success") : L10n.string("purchases.status.completed")
+                statusMessage = hasRemovedAds
+                    ? L10n.string("purchases.status.success")
+                    : L10n.string("purchases.status.completed")
 
             case .userCancelled:
                 statusMessage = L10n.string("purchases.status.cancelled")
@@ -90,10 +108,16 @@ final class OrbitPurchaseManager: ObservableObject {
     }
 
     func restorePurchases() async {
+        guard !isPurchasing, !isRestoringPurchases else { return }
+        isRestoringPurchases = true
+        defer { isRestoringPurchases = false }
+
         do {
             try await AppStore.sync()
             await refreshEntitlements()
-            statusMessage = hasRemovedAds ? L10n.string("purchases.status.restored") : L10n.string("purchases.status.none_to_restore")
+            statusMessage = hasRemovedAds
+                ? L10n.string("purchases.status.restored")
+                : L10n.string("purchases.status.none_to_restore")
         } catch {
             statusMessage = L10n.string("purchases.status.restore_failed")
         }
@@ -111,6 +135,8 @@ final class OrbitPurchaseManager: ObservableObject {
 
         hasRemovedAds = entitled
         UserDefaults.standard.set(entitled, forKey: OrbitMonetizationKeys.adsRemovedEntitlement)
+        isEntitlementCheckComplete = true
+        OrbitMonetizationKeys.entitlementResolved = true
         OrbitInterstitialAdManager.shared.setAdsRemoved(entitled)
         OrbitAppOpenAdManager.shared.setAdsRemoved(entitled)
     }
@@ -121,6 +147,10 @@ final class OrbitPurchaseManager: ObservableObject {
             for await result in Transaction.updates {
                 do {
                     let transaction = try Self.checkVerified(result)
+                    guard transaction.productID == Self.removeAdsProductID else {
+                        await transaction.finish()
+                        continue
+                    }
                     await transaction.finish()
                     await self.refreshEntitlements()
                 } catch {
