@@ -109,23 +109,46 @@ struct SettingsView: View {
                 if purchases.hasRemovedAds {
                     Label(L10n.string("settings.remove_ads.active"), systemImage: "checkmark.seal.fill")
                         .foregroundStyle(.green)
-                } else {
+                } else if let price = purchases.removeAdsPriceText {
                     Button {
                         Task { await purchases.purchaseRemoveAds() }
                     } label: {
-                        Label("\(L10n.string("settings.remove_ads.button")) (\(purchases.removeAdsPriceText))", systemImage: "cart.badge.plus")
+                        Label("\(L10n.string("settings.remove_ads.button")) (\(price))", systemImage: "cart.badge.plus")
                     }
-                    .disabled(purchases.isPurchasing || purchases.isLoadingProducts)
+                    .disabled(purchases.isPurchasing || purchases.isRestoringPurchases)
 
-                    Text(L10n.string("settings.remove_ads.description"))
+                    Text("One-time purchase. Removes banner, interstitial, and app-open ads.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                } else if purchases.isLoadingProducts {
+                    HStack {
+                        ProgressView()
+                        Text("Loading App Store price…")
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    Text("The App Store price is currently unavailable. Check your connection and try again.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button("Retry price lookup") {
+                        Task { await purchases.loadProducts() }
+                    }
+                    .disabled(purchases.isPurchasing || purchases.isRestoringPurchases)
                 }
 
-                Button(L10n.string("settings.restore_purchases")) {
+                Button {
                     Task { await purchases.restorePurchases() }
+                } label: {
+                    if purchases.isRestoringPurchases {
+                        HStack {
+                            ProgressView()
+                            Text(L10n.string("settings.restore_purchases"))
+                        }
+                    } else {
+                        Text(L10n.string("settings.restore_purchases"))
+                    }
                 }
-                .disabled(purchases.isPurchasing)
+                .disabled(purchases.isPurchasing || purchases.isRestoringPurchases)
 
                 if let status = purchases.statusMessage {
                     Text(status)
