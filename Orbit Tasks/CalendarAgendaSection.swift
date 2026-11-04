@@ -1,5 +1,6 @@
 import EventKit
 import SwiftUI
+import UIKit
 
 private struct OrbitCalendarEvent: Identifiable {
     let id: String
@@ -105,7 +106,7 @@ private final class OrbitCalendarAccess: ObservableObject {
 }
 
 struct CalendarAgendaSection: View {
-    enum Range {
+    enum Range: Equatable {
         case today
         case upcoming
 
