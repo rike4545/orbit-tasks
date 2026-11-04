@@ -108,6 +108,9 @@ enum OrbitAds {
     @MainActor private static var hasStartedMonetization = false
     @MainActor private static var isStartingMonetization = false
 
+    @MainActor
+    static var isSDKStarted: Bool { hasStartedMonetization }
+
     #if DEBUG
     static var isUsingTestAds: Bool {
         OrbitAdRuntimeOptions.useTestAds
@@ -401,7 +404,7 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
     }
 
     func start() {
-        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
+        guard OrbitAds.isSDKStarted, OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         loadInterstitialIfNeeded()
     }
 
@@ -527,7 +530,7 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
     }
 
     private func loadInterstitialIfNeeded(force: Bool = false) {
-        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
+        guard OrbitAds.isSDKStarted, OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         guard OrbitExperience.shared.hasCompletedOnboarding else { return }
         guard !isLoadingInterstitial else { return }
         guard interstitialAd == nil else { return }
@@ -653,7 +656,7 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
     }
 
     func start() {
-        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
+        guard OrbitAds.isSDKStarted, OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         loadAppOpenIfNeeded(force: true)
     }
 
@@ -793,7 +796,7 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
     }
 
     private func loadAppOpenIfNeeded(force: Bool = false) {
-        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
+        guard OrbitAds.isSDKStarted, OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         guard OrbitExperience.shared.hasCompletedOnboarding else { return }
         guard !isLoadingAppOpen else { return }
         if !force, appOpenAd != nil, !isAppOpenExpired { return }
