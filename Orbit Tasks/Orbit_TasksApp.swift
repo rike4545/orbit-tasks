@@ -1,13 +1,7 @@
-//
-//  Orbit_TasksApp.swift
-//  Orbit Tasks
-//
-//  Swift 6 • iOS 17+ • SwiftData
-//
-
 import SwiftUI
 import SwiftData
 import GoogleMobileAds
+import FirebaseCore
 
 @main
 struct Orbit_TasksApp: App {
@@ -19,6 +13,7 @@ struct Orbit_TasksApp: App {
     private let container: ModelContainer = OrbitModelContainer.make()
 
     init() {
+        FirebaseApp.configure()
         OrbitAds.configureSDKForLaunch()
         OrbitExperience.shared.beginSession()
     }
