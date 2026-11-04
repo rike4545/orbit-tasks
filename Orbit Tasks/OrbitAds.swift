@@ -112,17 +112,10 @@ enum OrbitAds {
         OrbitAdRuntimeOptions.useTestAds
     }
 
-    static var bannerAdUnitID: String {
-        OrbitAdConfig.bannerAdUnitID
-    }
-
-    static var interstitialAdUnitID: String {
-        OrbitAdConfig.interstitialAdUnitID
-    }
-
-    static var appOpenAdUnitID: String {
-        OrbitAdConfig.appOpenAdUnitID
-    }
+    static var bannerAdUnitID: String { OrbitAdConfig.bannerAdUnitID }
+    static var interstitialAdUnitID: String { OrbitAdConfig.interstitialAdUnitID }
+    static var appOpenAdUnitID: String { OrbitAdConfig.appOpenAdUnitID }
+    #endif
 
     static func configureSDKForLaunch() {
         #if DEBUG
@@ -132,8 +125,6 @@ enum OrbitAds {
         print("OrbitAds: launch mode = \(OrbitAdRuntimeOptions.useTestAds ? "test" : "production")")
         #endif
     }
-
-    #endif
 
     @MainActor
     static func startMonetizationAfterLaunchIfNeeded() async {
@@ -155,6 +146,7 @@ enum OrbitAds {
         OrbitAppOpenAdManager.shared.start()
     }
 
+    #if DEBUG
     @MainActor
     static func setUseTestAds(_ enabled: Bool) {
         OrbitAdRuntimeOptions.setUseTestAds(enabled)
@@ -222,6 +214,7 @@ enum OrbitAds {
             }
         }
     }
+    #endif
 }
 
 struct OrbitBannerAd: View {
@@ -411,12 +404,15 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
     }
 
     #if DEBUG
+    #if DEBUG
     func preloadForTesting() {
         guard !adsRemoved else { return }
         loadInterstitialIfNeeded(force: true)
     }
     #endif
+    #endif
 
+    #if DEBUG
     #if DEBUG
     func presentForTesting() -> String {
         guard !adsRemoved else {
@@ -445,6 +441,7 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
         interstitialAd.present(from: presenter)
         return "Presented interstitial."
     }
+    #endif
     #endif
 
     private func presentIfEligible() {
@@ -667,11 +664,14 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
         presentIfEligible()
     }
 
+    #if DEBUG
     func preloadForTesting() {
         guard !adsRemoved else { return }
         loadAppOpenIfNeeded(force: true)
     }
+    #endif
 
+    #if DEBUG
     func presentForTesting() -> String {
         guard !adsRemoved else {
             return "Ads are removed for this account."
@@ -703,6 +703,7 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
         appOpenAd.present(from: presenter)
         return "Presented app open ad."
     }
+    #endif
 
     private func presentIfEligible() {
         guard !adsRemoved else { return }
