@@ -22,6 +22,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-9917450718827221~7608093200</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Orbit Tasks can show your calendar events alongside scheduled tasks in Today and Upcoming. Calendar events are read-only and stay on your device.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Orbit Tasks can access Apple Reminders only when you choose to import reminders into your task list.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>SKAdNetworkItems</key>

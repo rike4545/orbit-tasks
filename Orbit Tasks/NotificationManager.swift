@@ -44,10 +44,17 @@ final class NotificationManager: ObservableObject {
     func scheduleReminder(for taskID: UUID, title: String, at date: Date) async {
         let center = UNUserNotificationCenter.current()
 
-        // If not authorized, silently no-op.
+        // Ask at the moment the user creates a reminder, never at app launch.
+        await requestAuthorizationIfNeeded()
+
+        // If access is denied or unavailable, keep the task but do not schedule an alert.
         let settings = await center.notificationSettings()
         authorizationStatus = settings.authorizationStatus
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
+        guard date > Date() else {
+            cancelReminder(for: taskID)
+            return
+        }
 
         let content = UNMutableNotificationContent()
         content.title = title

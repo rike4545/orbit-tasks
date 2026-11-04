@@ -92,6 +92,8 @@ struct TodayView: View {
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
 
+            CalendarAgendaSection(range: .today)
+
             if visibleTasks.isEmpty {
                 EmptyStateView(
                     systemImage: "sun.max",
