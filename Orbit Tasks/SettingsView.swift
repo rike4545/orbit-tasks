@@ -35,6 +35,17 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section("Privacy & Permissions") {
+                NavigationLink {
+                    PermissionCenterView()
+                } label: {
+                    Label("Permissions", systemImage: "hand.raised")
+                }
+                Text("Control access to notifications, calendars, and Apple Reminders.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Appearance") {
                 Picker("Mode", selection: $settings.appearance) {
                     ForEach(AppSettings.Appearance.allCases) { mode in
