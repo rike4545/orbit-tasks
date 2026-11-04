@@ -409,7 +409,6 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
         loadInterstitialIfNeeded(force: true)
     }
     #endif
-    #endif
 
     #if DEBUG
     func presentForTesting() -> String {
