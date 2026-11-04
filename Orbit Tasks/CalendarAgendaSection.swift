@@ -45,7 +45,7 @@ private final class OrbitCalendarAccess: ObservableObject {
     }
 
     var canReadEvents: Bool {
-        authorizationStatus == .fullAccess || authorizationStatus == .authorized
+        authorizationStatus == .fullAccess
     }
 
     func requestAccess() {
@@ -129,9 +129,9 @@ struct CalendarAgendaSection: View {
         case .today:
             let start = Calendar.current.startOfDay(for: Date())
             let end = Calendar.current.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
-            access.events.filter { $0.startDate < end && $0.endDate > start }
+            return access.events.filter { $0.startDate < end && $0.endDate > start }
         case .upcoming:
-            access.events
+            return access.events
         }
     }
 
