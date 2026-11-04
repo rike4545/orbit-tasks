@@ -145,6 +145,7 @@ final class OrbitPurchaseManager: ObservableObject {
         OrbitMonetizationKeys.entitlementResolved = true
         OrbitInterstitialAdManager.shared.setAdsRemoved(entitled)
         OrbitAppOpenAdManager.shared.setAdsRemoved(entitled)
+        OrbitAds.entitlementDidResolve()
     }
 
     private func observeTransactionUpdates() -> Task<Void, Never> {
