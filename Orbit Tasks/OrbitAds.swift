@@ -404,7 +404,6 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
     }
 
     #if DEBUG
-    #if DEBUG
     func preloadForTesting() {
         guard !adsRemoved else { return }
         loadInterstitialIfNeeded(force: true)
@@ -412,7 +411,6 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
     #endif
     #endif
 
-    #if DEBUG
     #if DEBUG
     func presentForTesting() -> String {
         guard !adsRemoved else {
@@ -441,7 +439,6 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
         interstitialAd.present(from: presenter)
         return "Presented interstitial."
     }
-    #endif
     #endif
 
     private func presentIfEligible() {
