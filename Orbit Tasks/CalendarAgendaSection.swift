@@ -92,6 +92,7 @@ private final class OrbitCalendarAccess: ObservableObject {
             selected = Set(calendars.map(\.calendarIdentifier))
         }
         if selected.contains(calendar.calendarIdentifier) {
+            guard selected.count > 1 else { return }
             selected.remove(calendar.calendarIdentifier)
         } else {
             selected.insert(calendar.calendarIdentifier)
@@ -125,7 +126,9 @@ struct CalendarAgendaSection: View {
     private var visibleEvents: [OrbitCalendarEvent] {
         switch range {
         case .today:
-            access.events.filter { Calendar.current.isDateInToday($0.startDate) }
+            let start = Calendar.current.startOfDay(for: Date())
+            let end = Calendar.current.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+            access.events.filter { $0.startDate < end && $0.endDate > start }
         case .upcoming:
             access.events
         }
