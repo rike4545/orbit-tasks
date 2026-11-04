@@ -149,12 +149,14 @@ final class OrbitPurchaseManager: ObservableObject {
     }
 
     private func observeTransactionUpdates() -> Task<Void, Never> {
-        Task.detached { [weak self] in
+        let removeAdsProductID = Self.removeAdsProductID
+
+        return Task.detached { [weak self, removeAdsProductID] in
             guard let self else { return }
             for await result in Transaction.updates {
                 do {
                     let transaction = try Self.checkVerified(result)
-                    guard transaction.productID == Self.removeAdsProductID else {
+                    guard transaction.productID == removeAdsProductID else {
                         await transaction.finish()
                         continue
                     }
