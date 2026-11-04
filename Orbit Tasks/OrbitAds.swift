@@ -326,7 +326,7 @@ private struct OrbitBannerPlacementModifier: ViewModifier {
     @StateObject private var experience = OrbitExperience.shared
 
     func body(content: Content) -> some View {
-        if purchases.hasRemovedAds || !experience.canShowAds {
+        if !purchases.isEntitlementCheckComplete || purchases.hasRemovedAds || !experience.canShowAds {
             content
         } else {
             content.safeAreaInset(edge: .bottom) {
@@ -377,12 +377,12 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
     }
 
     func start() {
-        guard !adsRemoved else { return }
+        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         loadInterstitialIfNeeded()
     }
 
     func recordTaskCompletionEvent() {
-        guard !adsRemoved else { return }
+        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         taskCompletionsSinceLastInterstitial += 1
         presentIfEligible()
     }
@@ -391,21 +391,21 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
         adsRemoved = removed
         if removed {
             clearInterstitialState(resetPacing: true)
-        } else {
+        } else if OrbitMonetizationKeys.entitlementResolved {
             loadInterstitialIfNeeded(force: true)
         }
     }
 
     func adConfigurationDidChange() {
         clearInterstitialState(resetPacing: false)
-        if !adsRemoved {
+        if OrbitMonetizationKeys.entitlementResolved && !adsRemoved {
             loadInterstitialIfNeeded(force: true)
         }
     }
 
     #if DEBUG
     func preloadForTesting() {
-        guard !adsRemoved else { return }
+        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         loadInterstitialIfNeeded(force: true)
     }
     #endif
@@ -413,6 +413,9 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
 
     #if DEBUG
     func presentForTesting() -> String {
+        guard OrbitMonetizationKeys.entitlementResolved else {
+            return "Purchase status is still being checked."
+        }
         guard !adsRemoved else {
             return "Ads are removed for this account."
         }
@@ -442,7 +445,7 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
     #endif
 
     private func presentIfEligible() {
-        guard !adsRemoved else { return }
+        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
 
         #if DEBUG
         if OrbitAdRuntimeOptions.disableInterstitialsForDebug {
@@ -501,7 +504,7 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
     }
 
     private func loadInterstitialIfNeeded(force: Bool = false) {
-        guard !adsRemoved else { return }
+        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         guard OrbitExperience.shared.hasCompletedOnboarding else { return }
         guard !isLoadingInterstitial else { return }
         guard interstitialAd == nil else { return }
@@ -627,7 +630,7 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
     }
 
     func start() {
-        guard !adsRemoved else { return }
+        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         loadAppOpenIfNeeded(force: true)
     }
 
@@ -635,14 +638,14 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
         adsRemoved = removed
         if removed {
             clearState()
-        } else {
+        } else if OrbitMonetizationKeys.entitlementResolved {
             loadAppOpenIfNeeded(force: true)
         }
     }
 
     func adConfigurationDidChange() {
         clearState()
-        if !adsRemoved {
+        if OrbitMonetizationKeys.entitlementResolved && !adsRemoved {
             loadAppOpenIfNeeded(force: true)
         }
     }
@@ -653,7 +656,7 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
     }
 
     func sceneDidBecomeActive() {
-        guard !adsRemoved else { return }
+        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         guard hasBackgroundedOnce else {
             loadAppOpenIfNeeded()
             return
@@ -663,7 +666,7 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
 
     #if DEBUG
     func preloadForTesting() {
-        guard !adsRemoved else { return }
+        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         loadAppOpenIfNeeded(force: true)
     }
     #endif
@@ -703,7 +706,7 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
     #endif
 
     private func presentIfEligible() {
-        guard !adsRemoved else { return }
+        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
 
         #if DEBUG
         if OrbitAdRuntimeOptions.disableAppOpenAdsForDebug {
@@ -764,7 +767,7 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
     }
 
     private func loadAppOpenIfNeeded(force: Bool = false) {
-        guard !adsRemoved else { return }
+        guard OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
         guard OrbitExperience.shared.hasCompletedOnboarding else { return }
         guard !isLoadingAppOpen else { return }
         if !force, appOpenAd != nil, !isAppOpenExpired { return }
