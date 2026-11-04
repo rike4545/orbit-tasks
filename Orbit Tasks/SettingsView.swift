@@ -148,7 +148,7 @@ struct SettingsView: View {
                         Text(L10n.string("settings.restore_purchases"))
                     }
                 }
-                .disabled(purchases.isPurchasing || purchases.isRestoringPurchases)
+                .disabled(!purchases.isEntitlementCheckComplete || purchases.isPurchasing || purchases.isRestoringPurchases)
 
                 if let status = purchases.statusMessage {
                     Text(status)
