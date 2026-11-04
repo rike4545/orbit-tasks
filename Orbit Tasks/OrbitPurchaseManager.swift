@@ -6,6 +6,10 @@ import Combine
 enum OrbitMonetizationKeys {
     static let adsRemovedEntitlement = "orbit.adsRemovedEntitlement"
     static var entitlementResolved = false
+
+    static func isActiveRemoveAdsEntitlement(productID: String, revocationDate: Date?) -> Bool {
+        productID == OrbitPurchaseManager.removeAdsProductID && revocationDate == nil
+    }
 }
 
 @MainActor
@@ -128,8 +132,10 @@ final class OrbitPurchaseManager: ObservableObject {
 
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result else { continue }
-            guard transaction.productID == Self.removeAdsProductID else { continue }
-            guard transaction.revocationDate == nil else { continue }
+            guard OrbitMonetizationKeys.isActiveRemoveAdsEntitlement(
+                productID: transaction.productID,
+                revocationDate: transaction.revocationDate
+            ) else { continue }
             entitled = true
         }
 
