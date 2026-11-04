@@ -14,7 +14,7 @@ enum OrbitMonetizationKeys {
 
 @MainActor
 final class OrbitPurchaseManager: ObservableObject {
-    static let removeAdsProductID = "orbit.remove_ads"
+    nonisolated static let removeAdsProductID = "orbit.remove_ads"
 
     @Published private(set) var removeAdsProduct: Product?
     @Published private(set) var hasRemovedAds: Bool
