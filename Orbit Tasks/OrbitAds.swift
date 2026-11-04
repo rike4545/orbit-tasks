@@ -673,6 +673,9 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
 
     #if DEBUG
     func presentForTesting() -> String {
+        guard OrbitMonetizationKeys.entitlementResolved else {
+            return "Purchase status is still being checked."
+        }
         guard !adsRemoved else {
             return "Ads are removed for this account."
         }
