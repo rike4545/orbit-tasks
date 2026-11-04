@@ -81,6 +81,8 @@ struct PlanView: View {
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
 
+            CalendarAgendaSection(range: .upcoming)
+
             let grouped = Dictionary(grouping: planned) { task in
                 Calendar.current.startOfDay(for: plannedDate(for: task) ?? .distantPast)
             }
