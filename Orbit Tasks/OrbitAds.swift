@@ -2,6 +2,7 @@ import SwiftUI
 import GoogleMobileAds
 import UIKit
 
+#if DEBUG
 private enum OrbitAdRuntimeOptions {
     static let useTestAdsKey = "orbit.ads.useTestAds"
     static let disableInterstitialsKey = "orbit.ads.disableInterstitials"
@@ -58,31 +59,55 @@ private enum OrbitAdRuntimeOptions {
         UserDefaults.standard.set(disabled, forKey: disableAppOpenAdsKey)
     }
 }
+#else
+private enum OrbitAdRuntimeOptions {
+    static var useTestAds: Bool { false }
+}
+#endif
 
 private enum OrbitAdConfig {
     static let productionBannerAdUnitID = "ca-app-pub-9917450718827221/5504772107"
+#if DEBUG
     static let testBannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
+#endif
     static let productionInterstitialAdUnitID = "ca-app-pub-9917450718827221/5631676873"
+#if DEBUG
     static let testInterstitialAdUnitID = "ca-app-pub-3940256099942544/4411468910"
+#endif
     static let productionAppOpenAdUnitID = "ca-app-pub-9917450718827221/1884003552"
+#if DEBUG
     static let testAppOpenAdUnitID = "ca-app-pub-3940256099942544/5575463023"
+#endif
 
     static var bannerAdUnitID: String {
+        #if DEBUG
         OrbitAdRuntimeOptions.useTestAds ? testBannerAdUnitID : productionBannerAdUnitID
+        #else
+        productionBannerAdUnitID
+        #endif
     }
 
     static var interstitialAdUnitID: String {
+        #if DEBUG
         OrbitAdRuntimeOptions.useTestAds ? testInterstitialAdUnitID : productionInterstitialAdUnitID
+        #else
+        productionInterstitialAdUnitID
+        #endif
     }
 
     static var appOpenAdUnitID: String {
+        #if DEBUG
         OrbitAdRuntimeOptions.useTestAds ? testAppOpenAdUnitID : productionAppOpenAdUnitID
+        #else
+        productionAppOpenAdUnitID
+        #endif
     }
 }
 
 enum OrbitAds {
     @MainActor private static var hasStartedMonetization = false
 
+    #if DEBUG
     static var isUsingTestAds: Bool {
         OrbitAdRuntimeOptions.useTestAds
     }
@@ -100,14 +125,15 @@ enum OrbitAds {
     }
 
     static func configureSDKForLaunch() {
+        #if DEBUG
         if OrbitAdRuntimeOptions.useTestAds {
             MobileAds.shared.requestConfiguration.testDeviceIdentifiers = ["SIMULATOR"]
         }
-
-        #if DEBUG
         print("OrbitAds: launch mode = \(OrbitAdRuntimeOptions.useTestAds ? "test" : "production")")
         #endif
     }
+
+    #endif
 
     @MainActor
     static func startMonetizationAfterLaunchIfNeeded() async {
@@ -384,11 +410,14 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
         }
     }
 
+    #if DEBUG
     func preloadForTesting() {
         guard !adsRemoved else { return }
         loadInterstitialIfNeeded(force: true)
     }
+    #endif
 
+    #if DEBUG
     func presentForTesting() -> String {
         guard !adsRemoved else {
             return "Ads are removed for this account."
@@ -416,6 +445,7 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
         interstitialAd.present(from: presenter)
         return "Presented interstitial."
     }
+    #endif
 
     private func presentIfEligible() {
         guard !adsRemoved else { return }
