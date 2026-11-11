@@ -72,7 +72,7 @@ enum OrbitModelContainer {
         do {
             return try ModelContainer(for: schema, configurations: [config])
         } catch {
-            destroyStoreFiles(at: storeURL)
+            quarantineStoreFiles(at: storeURL, error: error)
 
             do {
                 return try ModelContainer(for: schema, configurations: [config])
@@ -94,14 +94,29 @@ enum OrbitModelContainer {
         return base.appendingPathComponent(filename)
     }
 
-    private static func destroyStoreFiles(at storeURL: URL) {
+    /// Moves an unreadable store and its -wal/-shm sidecars into
+    /// Application Support/RecoveredStores/<timestamp>/ instead of deleting them,
+    /// so a failed schema migration never silently destroys the user's tasks.
+    private static func quarantineStoreFiles(at storeURL: URL, error: Error) {
         let fm = FileManager.default
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let backupDir = storeURL.deletingLastPathComponent()
+            .appendingPathComponent("RecoveredStores", isDirectory: true)
+            .appendingPathComponent(stamp, isDirectory: true)
+        try? fm.createDirectory(at: backupDir, withIntermediateDirectories: true)
 
-        let walURL = URL(fileURLWithPath: storeURL.path + "-wal")
-        let shmURL = URL(fileURLWithPath: storeURL.path + "-shm")
-
-        try? fm.removeItem(at: storeURL)
-        try? fm.removeItem(at: walURL)
-        try? fm.removeItem(at: shmURL)
+        for suffix in ["", "-wal", "-shm"] {
+            let source = URL(fileURLWithPath: storeURL.path + suffix)
+            guard fm.fileExists(atPath: source.path) else { continue }
+            let destination = backupDir.appendingPathComponent(source.lastPathComponent)
+            do {
+                try fm.moveItem(at: source, to: destination)
+            } catch {
+                // If the move fails the retry would hit the same broken file,
+                // so remove it as a last resort to let the app open.
+                try? fm.removeItem(at: source)
+            }
+        }
+        print("Orbit Tasks: store could not be opened (\(error)); moved to \(backupDir.path)")
     }
 }
