@@ -20,3 +20,11 @@ DerivedData/
 .env
 .env.*
 !.env.example
+
+# Secrets and signing material: never commit
+*.p12
+*.p8
+*.mobileprovision
+*.jks
+*.keystore
+*.pem
