@@ -1,10 +1,20 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
+  # Private repo: macOS minutes bill at 10x and the free allowance is small, so
+  # this runs once per ready-for-review PR change, not on drafts, docs-only
+  # changes, or again on main after a merge (the PR head was already tested).
+  # Run it by hand from the Actions tab when you need a main build.
   pull_request:
-    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - ".claude/**"
+      - ".agents/**"
+      - ".github/dependabot.yml"
+      - ".gitignore"
+      - "LICENSE*"
   workflow_dispatch:
 
 permissions:
@@ -17,6 +27,7 @@ concurrency:
 jobs:
   ios27-build-and-test:
     name: iOS 27 / Xcode 27
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: xcode-27
     timeout-minutes: 40
 
@@ -93,6 +104,8 @@ jobs:
 
   ios26-compatibility:
     name: iOS 26 compatibility / Xcode 26.6
+    # Only after the main job passes, so a broken change is billed once.
+    needs: ios27-build-and-test
     runs-on: macos-26
     timeout-minutes: 30
 
