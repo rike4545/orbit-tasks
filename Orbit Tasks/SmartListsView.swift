@@ -73,7 +73,7 @@ struct SmartListsView: View {
             }
         }
         .navigationTitle("Smart Lists")
-        .orbitBannerPlacement()
+        .orbitAdPlacement()
     }
 }
 
@@ -100,6 +100,6 @@ private struct SmartListDetailView: View {
             }
         }
         .navigationTitle(title)
-        .orbitBannerPlacement()
+        .orbitAdPlacement()
     }
 }

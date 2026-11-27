@@ -119,3 +119,6 @@
 "purchases.status.none_to_restore" = "No purchases to restore.";
 "purchases.status.restore_failed" = "Restore failed. Please try again.";
 "purchases.status.verify_failed" = "Couldn’t verify a purchase update.";
+
+"ads.label" = "Ad";
+"settings.ad_privacy" = "Ad Privacy Choices";

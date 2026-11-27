@@ -109,3 +109,6 @@
 "purchases.status.none_to_restore" = "復元する購入がありません。";
 "purchases.status.restore_failed" = "復元に失敗しました。もう一度お試しください。";
 "purchases.status.verify_failed" = "購入更新を確認できませんでした。";
+
+"ads.label" = "広告";
+"settings.ad_privacy" = "広告のプライバシー設定";

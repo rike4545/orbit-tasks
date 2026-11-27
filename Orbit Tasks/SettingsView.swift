@@ -322,6 +322,14 @@ struct SettingsView: View {
                 }
             }
 
+            if OrbitAds.privacyOptionsRequired {
+                Section {
+                    Button(L10n.string("settings.ad_privacy")) {
+                        OrbitAds.presentPrivacyOptions()
+                    }
+                }
+            }
+
             Section("About") {
                 HStack {
                     Text("App")
@@ -351,7 +359,7 @@ struct SettingsView: View {
             // Avoid runaway work if user navigates away.
             if isIndexing { cancelIndexing() }
         }
-        .orbitBannerPlacement()
+        .orbitAdPlacement()
     }
 
     // MARK: - Indexing Controls

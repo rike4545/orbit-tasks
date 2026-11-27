@@ -76,7 +76,7 @@ struct LogbookView: View {
             }
         }
         .navigationTitle("Logbook")
-        .orbitBannerPlacement()
+        .orbitAdPlacement()
     }
 
     private func sectionTitle(for day: Date) -> String {

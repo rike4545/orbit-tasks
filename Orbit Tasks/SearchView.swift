@@ -188,6 +188,6 @@ struct SearchView: View {
                 }
             }
         }
-        .orbitBannerPlacement()
+        .orbitAdPlacement()
     }
 }

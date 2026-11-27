@@ -109,3 +109,6 @@
 "purchases.status.none_to_restore" = "沒有可恢復的購買。";
 "purchases.status.restore_failed" = "恢復失敗，請再試一次。";
 "purchases.status.verify_failed" = "無法驗證購買更新。";
+
+"ads.label" = "廣告";
+"settings.ad_privacy" = "廣告隱私選項";

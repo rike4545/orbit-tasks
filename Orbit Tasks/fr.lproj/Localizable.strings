@@ -97,3 +97,6 @@
 "purchases.status.none_to_restore" = "Aucun achat à restaurer.";
 "purchases.status.restore_failed" = "Échec de la restauration.";
 "purchases.status.verify_failed" = "Impossible de vérifier une mise à jour d’achat.";
+
+"ads.label" = "Annonce";
+"settings.ad_privacy" = "Choix de confidentialité des annonces";
