@@ -28,6 +28,10 @@ struct OrbitNativeAdSlot: View {
         Group {
             if let nativeAd = loader.nativeAd {
                 OrbitNativeAdCardRepresentable(nativeAd: nativeAd)
+                    // Fixed height and clipping keep the ad inside its bottom-bar slot,
+                    // so it can't push the Quick Add bar or spill past the tab bar.
+                    .frame(maxWidth: .infinity, minHeight: 124, idealHeight: 124, maxHeight: 124)
+                    .clipped()
                     .orbitCardStyle()
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
@@ -184,7 +188,7 @@ final class OrbitNativeAdUIView: NativeAdView {
 
         var configuration = UIButton.Configuration.tinted()
         configuration.cornerStyle = .capsule
-        configuration.buttonSize = .medium
+        configuration.buttonSize = .small
         ctaButton.configuration = configuration
         // Google's guidance: the SDK handles taps on the whole native ad view.
         ctaButton.isUserInteractionEnabled = false
@@ -200,15 +204,24 @@ final class OrbitNativeAdUIView: NativeAdView {
         textStack.axis = .vertical
         textStack.spacing = 2
 
-        let topRow = UIStackView(arrangedSubviews: [iconImageView, textStack, badgeLabel])
+        // Compact row for a bottom bar: icon and text, with the media thumbnail on the trailing edge.
+        let topRow = UIStackView(arrangedSubviews: [iconImageView, textStack, mediaContainer])
         topRow.axis = .horizontal
-        topRow.alignment = .top
+        topRow.alignment = .center
         topRow.spacing = 12
 
-        let stack = UIStackView(arrangedSubviews: [topRow, mediaContainer, ctaButton])
+        // Footer: "Ad" label on the leading edge, CTA on the trailing edge (not full width).
+        let footerSpacer = UIView()
+        footerSpacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        let footerRow = UIStackView(arrangedSubviews: [badgeLabel, footerSpacer, ctaButton])
+        footerRow.axis = .horizontal
+        footerRow.alignment = .center
+        footerRow.spacing = 8
+
+        let stack = UIStackView(arrangedSubviews: [topRow, footerRow])
         stack.axis = .vertical
         stack.alignment = .fill
-        stack.spacing = 12
+        stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
 
@@ -217,9 +230,10 @@ final class OrbitNativeAdUIView: NativeAdView {
             stack.leadingAnchor.constraint(equalTo: leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
-            iconImageView.widthAnchor.constraint(equalToConstant: 44),
-            iconImageView.heightAnchor.constraint(equalToConstant: 44),
-            mediaContainer.heightAnchor.constraint(equalTo: mediaContainer.widthAnchor, multiplier: 9.0 / 16.0)
+            iconImageView.widthAnchor.constraint(equalToConstant: 40),
+            iconImageView.heightAnchor.constraint(equalToConstant: 40),
+            mediaContainer.widthAnchor.constraint(equalToConstant: 72),
+            mediaContainer.heightAnchor.constraint(equalToConstant: 72)
         ])
     }
 
