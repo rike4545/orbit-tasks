@@ -83,9 +83,8 @@ private enum OrbitAdConfig {
     static let testAppOpenAdUnitID = "ca-app-pub-3940256099942544/5575463023"
 #endif
 
-    /// Create a "Native advanced" ad unit in AdMob and paste its ID here.
-    /// While this is nil, release builds keep showing the adaptive banner.
-    static let productionNativeAdUnitID: String? = nil
+    /// AdMob "Native1345" (Native advanced). While this is nil, release builds keep the banner.
+    static let productionNativeAdUnitID: String? = "ca-app-pub-9917450718827221/1757178955"
 #if DEBUG
     static let testNativeAdUnitID = "ca-app-pub-3940256099942544/3986624511"
 #endif
