@@ -28,6 +28,10 @@ struct OrbitNativeAdSlot: View {
         Group {
             if let nativeAd = loader.nativeAd {
                 OrbitNativeAdCardRepresentable(nativeAd: nativeAd)
+                    // Fixed height and clipping keep the ad inside its bottom-bar slot,
+                    // so it can't push the Quick Add bar or spill past the tab bar.
+                    .frame(maxWidth: .infinity, minHeight: 124, idealHeight: 124, maxHeight: 124)
+                    .clipped()
                     .orbitCardStyle()
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
