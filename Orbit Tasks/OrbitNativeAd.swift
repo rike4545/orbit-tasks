@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import UIKit
 import GoogleMobileAds
@@ -45,7 +46,7 @@ struct OrbitNativeAdSlot: View {
 final class OrbitNativeAdLoader: NSObject, ObservableObject, NativeAdLoaderDelegate {
     @Published private(set) var nativeAd: NativeAd?
 
-    private var nativeAdLoader: NativeAdLoader?
+    private var nativeAdLoader: AdLoader?
     private var isLoading = false
     private var retryTask: Task<Void, Never>?
 
@@ -55,7 +56,7 @@ final class OrbitNativeAdLoader: NSObject, ObservableObject, NativeAdLoaderDeleg
         guard let adUnitID = OrbitAds.nativeAdUnitID else { return }
 
         isLoading = true
-        let loader = NativeAdLoader(
+        let loader = AdLoader(
             adUnitID: adUnitID,
             rootViewController: UIApplication.shared.adPresentationHostViewController,
             adTypes: [.native],
@@ -74,7 +75,7 @@ final class OrbitNativeAdLoader: NSObject, ObservableObject, NativeAdLoaderDeleg
         #endif
     }
 
-    func adLoader(_ adLoader: AdLoader, didFailToReceiveAdWithError error: Error) {
+    func adLoader(_ adLoader: AdLoader, didFailToReceiveAdWithError error: any Error) {
         isLoading = false
         nativeAdLoader = nil
         #if DEBUG
@@ -185,6 +186,8 @@ final class OrbitNativeAdUIView: NativeAdView {
         configuration.cornerStyle = .capsule
         configuration.buttonSize = .medium
         ctaButton.configuration = configuration
+        // Google's guidance: the SDK handles taps on the whole native ad view.
+        ctaButton.isUserInteractionEnabled = false
 
         // Register the assets the SDK must know about.
         headlineView = headlineLabel
