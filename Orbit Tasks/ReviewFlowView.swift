@@ -90,7 +90,7 @@ struct ReviewFlowView: View {
                 }
             }
         }
-        .orbitBannerPlacement()
+        .orbitAdPlacement()
     }
 
     @ViewBuilder

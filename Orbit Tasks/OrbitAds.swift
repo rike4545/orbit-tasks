@@ -1,6 +1,10 @@
 import SwiftUI
 import GoogleMobileAds
 import UIKit
+import AppTrackingTransparency
+#if canImport(UserMessagingPlatform)
+import UserMessagingPlatform
+#endif
 
 #if DEBUG
 private enum OrbitAdRuntimeOptions {
@@ -79,6 +83,20 @@ private enum OrbitAdConfig {
     static let testAppOpenAdUnitID = "ca-app-pub-3940256099942544/5575463023"
 #endif
 
+    /// AdMob "Native1345" (Native advanced). While this is nil, release builds keep the banner.
+    static let productionNativeAdUnitID: String? = "ca-app-pub-9917450718827221/1757178955"
+#if DEBUG
+    static let testNativeAdUnitID = "ca-app-pub-3940256099942544/3986624511"
+#endif
+
+    static var nativeAdUnitID: String? {
+        #if DEBUG
+        OrbitAdRuntimeOptions.useTestAds ? testNativeAdUnitID : productionNativeAdUnitID
+        #else
+        productionNativeAdUnitID
+        #endif
+    }
+
     static var bannerAdUnitID: String {
         #if DEBUG
         OrbitAdRuntimeOptions.useTestAds ? testBannerAdUnitID : productionBannerAdUnitID
@@ -107,6 +125,91 @@ private enum OrbitAdConfig {
 enum OrbitAds {
     @MainActor private static var hasStartedMonetization = false
     @MainActor private static var isStartingMonetization = false
+    @MainActor private static var isResolvingConsent = false
+
+    /// Posted when ad requests become possible (consent resolved, SDK started).
+    static let readyNotification = Notification.Name("OrbitAds.readyForLoads")
+
+    /// Set once UMP consent and the ATT prompt have been resolved for this launch.
+    @MainActor
+    private(set) static var hasResolvedConsent = false
+
+    /// Ads may be requested only after consent is resolved and the consent SDK allows it.
+    @MainActor
+    static var canLoadAds: Bool {
+        guard hasResolvedConsent else { return false }
+        #if canImport(UserMessagingPlatform)
+        return ConsentInformation.shared.canRequestAds
+        #else
+        return true
+        #endif
+    }
+
+    @MainActor
+    static var nativeAdUnitID: String? { OrbitAdConfig.nativeAdUnitID }
+
+    @MainActor
+    static var privacyOptionsRequired: Bool {
+        #if canImport(UserMessagingPlatform)
+        return ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        #else
+        return false
+        #endif
+    }
+
+    @MainActor
+    static func presentPrivacyOptions() {
+        #if canImport(UserMessagingPlatform)
+        guard let root = UIApplication.shared.adPresentationHostViewController else { return }
+        ConsentForm.presentPrivacyOptionsForm(from: root) { _ in }
+        #endif
+    }
+
+    /// Gathers consent (UMP), then asks for tracking permission (ATT), then starts the ad managers.
+    /// Runs only after onboarding so system prompts never cover the first-run experience.
+    @MainActor
+    static func resolveConsentAndTrackingIfNeeded() async {
+        guard !hasResolvedConsent, !isResolvingConsent else { return }
+        guard OrbitExperience.shared.hasCompletedOnboarding else { return }
+        isResolvingConsent = true
+        defer { isResolvingConsent = false }
+
+        await gatherConsentIfRequired()
+        await requestTrackingAuthorizationIfNeeded()
+
+        hasResolvedConsent = true
+        startAdManagersIfAllowed()
+    }
+
+    @MainActor
+    private static func gatherConsentIfRequired() async {
+        #if canImport(UserMessagingPlatform)
+        let parameters = RequestParameters()
+        parameters.isTaggedForUnderAgeOfConsent = false
+
+        await withCheckedContinuation { continuation in
+            ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { _ in
+                continuation.resume()
+            }
+        }
+
+        guard let root = UIApplication.shared.adPresentationHostViewController else { return }
+        await withCheckedContinuation { continuation in
+            ConsentForm.loadAndPresentIfRequired(from: root) { _ in
+                continuation.resume()
+            }
+        }
+        #endif
+    }
+
+    @MainActor
+    private static func requestTrackingAuthorizationIfNeeded() async {
+        guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { return }
+        // The prompt is only shown while the app is active; otherwise it is asked on a later launch.
+        guard UIApplication.shared.applicationState == .active else { return }
+        _ = await ATTrackingManager.requestTrackingAuthorization()
+    }
+
 
     @MainActor
     static var isSDKStarted: Bool { hasStartedMonetization }
@@ -162,15 +265,22 @@ enum OrbitAds {
 
     @MainActor
     private static func startAdManagersIfAllowed() {
+        guard hasResolvedConsent else {
+            Task { @MainActor in await resolveConsentAndTrackingIfNeeded() }
+            return
+        }
         OrbitInterstitialAdManager.shared.start()
         OrbitAppOpenAdManager.shared.start()
+        NotificationCenter.default.post(name: readyNotification, object: nil)
     }
 
     @MainActor
     static func onboardingDidComplete() {
-        // Monetization may start while onboarding is visible; retry now that ads are allowed.
-        OrbitInterstitialAdManager.shared.start()
-        OrbitAppOpenAdManager.shared.start()
+        // Consent and tracking prompts run now that onboarding is finished, then ads start.
+        Task { @MainActor in
+            await resolveConsentAndTrackingIfNeeded()
+            startAdManagersIfAllowed()
+        }
     }
 
     #if DEBUG
@@ -357,17 +467,14 @@ private struct OrbitBannerPlacementModifier: ViewModifier {
             content
         } else {
             content.safeAreaInset(edge: .bottom) {
-                OrbitBannerAd()
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(.ultraThinMaterial)
+                OrbitAdSlotView()
             }
         }
     }
 }
 
 extension View {
-    func orbitBannerPlacement() -> some View {
+    func orbitAdPlacement() -> some View {
         modifier(OrbitBannerPlacementModifier())
     }
 }
@@ -531,6 +638,7 @@ final class OrbitInterstitialAdManager: NSObject, FullScreenContentDelegate {
 
     private func loadInterstitialIfNeeded(force: Bool = false) {
         guard OrbitAds.isSDKStarted, OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
+        guard OrbitAds.canLoadAds else { return }
         guard OrbitExperience.shared.hasCompletedOnboarding else { return }
         guard !isLoadingInterstitial else { return }
         guard interstitialAd == nil else { return }
@@ -797,6 +905,7 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
 
     private func loadAppOpenIfNeeded(force: Bool = false) {
         guard OrbitAds.isSDKStarted, OrbitMonetizationKeys.entitlementResolved, !adsRemoved else { return }
+        guard OrbitAds.canLoadAds else { return }
         guard OrbitExperience.shared.hasCompletedOnboarding else { return }
         guard !isLoadingAppOpen else { return }
         if !force, appOpenAd != nil, !isAppOpenExpired { return }
@@ -864,7 +973,7 @@ final class OrbitAppOpenAdManager: NSObject, FullScreenContentDelegate {
     }
 }
 
-private extension UIApplication {
+extension UIApplication {
     var adPresentationHostViewController: UIViewController? {
         let activeWindowScene = connectedScenes
             .compactMap { $0 as? UIWindowScene }

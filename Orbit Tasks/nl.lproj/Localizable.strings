@@ -109,3 +109,6 @@
 "purchases.status.none_to_restore" = "Geen aankopen om te herstellen.";
 "purchases.status.restore_failed" = "Herstellen mislukt. Probeer opnieuw.";
 "purchases.status.verify_failed" = "Kon een aankoopupdate niet verifieren.";
+
+"ads.label" = "Advertentie";
+"settings.ad_privacy" = "Privacyopties voor advertenties";

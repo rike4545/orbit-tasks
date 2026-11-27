@@ -133,7 +133,7 @@ struct BrowseView: View {
                 TagEditorSheet()
             }
         }
-        .orbitBannerPlacement()
+        .orbitAdPlacement()
     }
 
     private func projectOpenTaskCount(_ project: OrbitProject) -> Int {

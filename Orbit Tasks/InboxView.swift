@@ -142,7 +142,7 @@ struct InboxView: View {
             .padding(.horizontal)
             .padding(.bottom, 8)
         }
-        .orbitBannerPlacement()
+        .orbitAdPlacement()
     }
 
     // MARK: - Single item actions

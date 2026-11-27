@@ -109,3 +109,6 @@
 "purchases.status.none_to_restore" = "No hay compras para restaurar.";
 "purchases.status.restore_failed" = "Error al restaurar. Inténtalo de nuevo.";
 "purchases.status.verify_failed" = "No se pudo verificar una actualización de compra.";
+
+"ads.label" = "Anuncio";
+"settings.ad_privacy" = "Opciones de privacidad de anuncios";

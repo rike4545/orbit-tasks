@@ -105,7 +105,7 @@ struct SomedayView: View {
         .sheet(isPresented: $showAddTask) {
             TaskEditorSheet(mode: .create(initialBucket: .someday))
         }
-        .orbitBannerPlacement()
+        .orbitAdPlacement()
     }
 
     private func complete(_ task: OrbitTask) {

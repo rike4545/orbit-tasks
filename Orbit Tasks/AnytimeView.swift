@@ -92,7 +92,7 @@ struct AnytimeView: View {
             }
         }
         .navigationTitle("Anytime")
-        .orbitBannerPlacement()
+        .orbitAdPlacement()
     }
 
     private func complete(_ task: OrbitTask) {

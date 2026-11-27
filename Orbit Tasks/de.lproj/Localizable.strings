@@ -97,3 +97,6 @@
 "purchases.status.none_to_restore" = "Keine Käufe zum Wiederherstellen.";
 "purchases.status.restore_failed" = "Wiederherstellung fehlgeschlagen.";
 "purchases.status.verify_failed" = "Kaufaktualisierung konnte nicht verifiziert werden.";
+
+"ads.label" = "Anzeige";
+"settings.ad_privacy" = "Datenschutzeinstellungen für Werbung";
