@@ -31,6 +31,7 @@ struct Orbit_TasksApp: App {
                 .environmentObject(experience)
                 .orbitAppStyle(settings)
                 .modelContainer(container)
+                .orbitAdSupportPrompts()
                 .onChange(of: scenePhase) { _, newPhase in
                     switch newPhase {
                     case .active:
