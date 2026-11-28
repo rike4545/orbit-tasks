@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A1B2C3D4E5F60718293A4B5C /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F60718293A4B5D /* GoogleMobileAds */; };
+		25EA1F66D176CC6F264AAD8A /* UnityAdapterTarget in Frameworks */ = {isa = PBXBuildFile; productRef = DBFBC7FCD8223CFCA19A4BC5 /* UnityAdapterTarget */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +58,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1B2C3D4E5F60718293A4B5C /* GoogleMobileAds in Frameworks */,
+				25EA1F66D176CC6F264AAD8A /* UnityAdapterTarget in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -118,6 +120,7 @@
 			name = "Orbit Tasks";
 			packageProductDependencies = (
 				A1B2C3D4E5F60718293A4B5D /* GoogleMobileAds */,
+				DBFBC7FCD8223CFCA19A4BC5 /* UnityAdapterTarget */,
 			);
 			productName = "Orbit Tasks";
 			productReference = 9347EE032F1B4D5A003C2434 /* Orbit Tasks.app */;
@@ -211,6 +214,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				A1B2C3D4E5F60718293A4B5E /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				CA7BBB70C72525EABBDE8949 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-unity" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9347EE042F1B4D5A003C2434 /* Products */;
@@ -627,7 +631,15 @@
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 12.0.0;
+				minimumVersion = 13.3.0;
+			};
+		};
+		CA7BBB70C72525EABBDE8949 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-unity" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/googleads-mobile-ios-mediation-unity.git";
+			requirement = {
+				branch = main;
+				kind = branch;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -637,6 +649,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A1B2C3D4E5F60718293A4B5E /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
 			productName = GoogleMobileAds;
+		};
+		DBFBC7FCD8223CFCA19A4BC5 /* UnityAdapterTarget */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA7BBB70C72525EABBDE8949 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-unity" */;
+			productName = UnityAdapterTarget;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
