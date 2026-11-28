@@ -110,9 +110,9 @@ struct TaskEditorSheet: View {
             }
             .navigationTitle(modeIsEdit ? "Edit Task" : "New Task")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("Cancel") { cancel() } }
+                ToolbarItem(placement: .topBarLeading) { Button("Cancel", systemImage: "xmark") { cancel() } }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") { save() }.disabled(!canSave)
+                    Button("Save", systemImage: "checkmark") { save() }.disabled(!canSave)
                 }
             }
             .onAppear { loadIfNeeded() }
@@ -134,7 +134,7 @@ struct TaskEditorSheet: View {
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
                             ToolbarItem(placement: .topBarTrailing) {
-                                Button("Done") { previewItem = nil }
+                                Button("Done", systemImage: "checkmark") { previewItem = nil }
                             }
                         }
                 }
@@ -878,10 +878,10 @@ struct DateFieldRow: View {
                 .navigationTitle(label)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button("Clear") { date = nil; showPicker = false }
+                        Button("Clear", systemImage: "xmark.circle") { date = nil; showPicker = false }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Done") { date = tempDate; showPicker = false }
+                        Button("Done", systemImage: "checkmark") { date = tempDate; showPicker = false }
                     }
                 }
             }

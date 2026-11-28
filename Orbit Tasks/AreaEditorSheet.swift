@@ -26,10 +26,10 @@ struct AreaEditorSheet: View {
             .navigationTitle("New Area")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") { save() }
+                    Button("Save", systemImage: "checkmark") { save() }
                         .disabled(nameTrimmed.isEmpty)
                 }
             }
@@ -101,10 +101,10 @@ struct ProjectEditorSheet: View {
             .navigationTitle(project == nil ? "New Project" : "Edit Project")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") { save() }
+                    Button("Save", systemImage: "checkmark") { save() }
                         .disabled(nameTrimmed.isEmpty)
                 }
             }
@@ -174,10 +174,10 @@ struct TagEditorSheet: View {
             .navigationTitle("New Tag")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") { save() }
+                    Button("Save", systemImage: "checkmark") { save() }
                         .disabled(nameTrimmed.isEmpty)
                 }
             }
