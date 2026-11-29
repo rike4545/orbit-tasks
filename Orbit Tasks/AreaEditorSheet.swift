@@ -66,7 +66,9 @@ struct ProjectEditorSheet: View {
     @State private var name: String = ""
     @State private var notes: String = ""
     @State private var deadlineAt: Date? = nil
-    @State private var selectedAreaID: UUID? = nil
+    // No inline default: init sets it from presetArea, and with Xcode 27 an
+    // inline @State default wins over init (TN3211), so the preset area was lost.
+    @State private var selectedAreaID: UUID?
 
     init(presetArea: OrbitArea? = nil, project: OrbitProject? = nil) {
         self.presetArea = presetArea
