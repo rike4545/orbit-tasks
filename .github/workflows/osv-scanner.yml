@@ -1,0 +1,33 @@
+name: OSV-Scanner
+
+# Checks the app's locked dependencies (Swift Package.resolved and any Gradle
+# lockfiles) against the OSV vulnerability database, using Google's
+# OSV-Scanner. Runs on pull requests to main, on pushes to main, and weekly,
+# so a newly published advisory for a package already in use is caught too.
+# Runs on Linux, which costs far fewer Actions minutes than a macOS build.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 13 * * 1" # Mondays, 13:17 UTC
+  workflow_dispatch:
+
+permissions:
+  # The reusable workflow asks for security-events, but this repo doesn't
+  # upload SARIF: code scanning on a private repo needs GitHub Advanced
+  # Security. Findings show in the job log and fail the check instead.
+  actions: read
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      upload-sarif: false
+      scan-args: |-
+        -r
+        ./
