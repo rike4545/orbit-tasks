@@ -19,6 +19,7 @@ struct Orbit_TasksApp: App {
     private let container: ModelContainer = OrbitModelContainer.make()
 
     init() {
+        FirebaseBootstrap.configureIfAvailable()
         OrbitAds.configureSDKForLaunch()
         OrbitExperience.shared.beginSession()
     }
@@ -26,6 +27,8 @@ struct Orbit_TasksApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // Inside the environment objects it reads (OrbitPurchaseManager).
+                .orbitAdSupportPrompts()
                 .environmentObject(settings)
                 .environmentObject(purchases)
                 .environmentObject(experience)

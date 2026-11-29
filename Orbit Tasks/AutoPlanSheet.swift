@@ -48,7 +48,7 @@ struct AutoPlanSheet: View {
             .navigationTitle("Auto-Plan")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Close") { dismiss() }
+                    Button("Close", systemImage: "xmark") { dismiss() }
                 }
             }
         }

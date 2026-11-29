@@ -472,7 +472,7 @@ private struct PlanQuickAddBar: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Done") { focused.wrappedValue = false }
+                Button("Done", systemImage: "checkmark") { focused.wrappedValue = false }
             }
         }
     }
