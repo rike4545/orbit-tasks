@@ -19,6 +19,7 @@ struct Orbit_TasksApp: App {
     private let container: ModelContainer = OrbitModelContainer.make()
 
     init() {
+        FirebaseBootstrap.configureIfAvailable()
         OrbitAds.configureSDKForLaunch()
         OrbitExperience.shared.beginSession()
     }
