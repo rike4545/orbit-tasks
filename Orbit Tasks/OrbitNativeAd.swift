@@ -25,7 +25,11 @@ struct OrbitNativeAdSlot: View {
     @StateObject private var loader = OrbitNativeAdLoader()
 
     var body: some View {
-        Group {
+        ZStack {
+            // A real, zero-height view, so `.onAppear` and `.onReceive` below always
+            // run. An empty Group is no view at all, so before an ad had loaded the
+            // load call never fired and the slot stayed empty.
+            Color.clear.frame(height: 0)
             if let nativeAd = loader.nativeAd {
                 OrbitNativeAdCardRepresentable(nativeAd: nativeAd)
                     // Fixed height and clipping keep the ad inside its bottom-bar slot,
