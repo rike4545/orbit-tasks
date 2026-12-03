@@ -17,7 +17,7 @@ struct OrbitOnboardingView: View {
 
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Welcome to Orbit")
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
 
                     Text("Start fast, clear a few tasks, and get a feel for your flow before any ads appear.")
                         .font(.headline)
