@@ -240,12 +240,14 @@ enum TodoistImporter {
     static func repeatFrequency(fromTodoistDate text: String) -> OrbitRepeatFrequency? {
         let lower = text.lowercased()
         guard lower.hasPrefix("every") else { return nil }
-        if lower.contains("day") || lower.contains("weekday") { return .daily }
-        if lower.contains("week") || lower.contains("monday") || lower.contains("tuesday")
-            || lower.contains("wednesday") || lower.contains("thursday") || lower.contains("friday")
-            || lower.contains("saturday") || lower.contains("sunday") { return .weekly }
+        // Check named weekdays before "day": "every monday" contains "day".
+        let weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+        if weekdays.contains(where: { lower.contains($0) }) || lower.contains("week") && !lower.contains("weekday") {
+            return .weekly
+        }
         if lower.contains("month") { return .monthly }
         if lower.contains("year") { return .yearly }
+        if lower.contains("day") { return .daily }
         return nil
     }
 
