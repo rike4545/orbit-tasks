@@ -10,7 +10,10 @@ struct LogbookView: View {
 
     @Environment(\.modelContext) private var modelContext
 
-    @Query(sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)])
+    @Query(
+        filter: OrbitTask.livePredicate,
+        sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
+    )
     private var allTasks: [OrbitTask]
 
     private var completedTasks: [OrbitTask] {
@@ -100,7 +103,7 @@ struct LogbookView: View {
 
     private func delete(_ task: OrbitTask) {
         NotificationManager.shared.cancelReminder(for: task.id)
-        modelContext.delete(task)
+        TaskTrash.moveToTrash(task, in: modelContext)
         try? modelContext.save()
     }
 }

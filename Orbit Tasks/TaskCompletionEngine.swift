@@ -4,7 +4,28 @@ import SwiftData
 @MainActor
 enum TaskCompletionEngine {
 
+    /// Completes one task: saves, plays the success haptic and counts the
+    /// completion for ad pacing.
     static func complete(_ task: OrbitTask, in modelContext: ModelContext) {
+        markComplete(task, in: modelContext)
+        try? modelContext.save()
+        TaskHaptics.success()
+        OrbitInterstitialAdManager.shared.recordTaskCompletionEvent()
+    }
+
+    /// Completes several tasks at once with a single save and haptic.
+    static func complete(_ tasks: [OrbitTask], in modelContext: ModelContext) {
+        guard !tasks.isEmpty else { return }
+        for task in tasks { markComplete(task, in: modelContext) }
+        try? modelContext.save()
+        TaskHaptics.success()
+        OrbitInterstitialAdManager.shared.recordTaskCompletionEvent()
+    }
+
+    /// Marks a task done and creates its next occurrence if it repeats.
+    /// Does not save.
+    private static func markComplete(_ task: OrbitTask, in modelContext: ModelContext) {
+        guard !task.isCompleted else { return }
         let now = Date()
 
         task.isCompleted = true
@@ -42,6 +63,7 @@ enum TaskCompletionEngine {
             newTask.repeatInterval = max(1, task.repeatInterval)
             newTask.repeatWeekdayMask = task.repeatWeekdayMask
             newTask.repeatEndDate = task.repeatEndDate
+            newTask.repeatFromCompletion = task.repeatFromCompletion
 
             // Carry tags (not attachments)
             newTask.tags.append(contentsOf: task.tags)
@@ -63,9 +85,6 @@ enum TaskCompletionEngine {
             }
         }
 
-        try? modelContext.save()
-        TaskHaptics.success()
-        OrbitInterstitialAdManager.shared.recordTaskCompletionEvent()
     }
 
     // MARK: - Next occurrence
@@ -77,8 +96,14 @@ enum TaskCompletionEngine {
         let interval = max(1, task.repeatInterval)
         let cal = Calendar.current
 
-        // Use scheduledAt if present, else fall back to base
-        let anchor = task.scheduledAt ?? base
+        // Count from the scheduled date, or from the completion day when the
+        // task repeats "after completion" (keeping its time of day).
+        let anchor: Date
+        if task.repeatFromCompletion {
+            anchor = task.scheduledAt.map { combine(day: base, timeLike: $0, calendar: cal) } ?? base
+        } else {
+            anchor = task.scheduledAt ?? base
+        }
 
         var candidate: Date?
 

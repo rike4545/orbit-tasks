@@ -17,7 +17,10 @@ import SwiftData
 struct ReviewFlowView: View {
     @Environment(\.modelContext) private var modelContext
 
-    @Query(sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)])
+    @Query(
+        filter: OrbitTask.livePredicate,
+        sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
+    )
     private var allTasks: [OrbitTask]
 
     private var openTasks: [OrbitTask] { allTasks.filter { !$0.isCompleted } }

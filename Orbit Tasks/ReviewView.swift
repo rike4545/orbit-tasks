@@ -11,7 +11,10 @@ import SwiftData
 struct ReviewView: View {
     @Environment(\.modelContext) private var modelContext
 
-    @Query(sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)])
+    @Query(
+        filter: OrbitTask.livePredicate,
+        sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
+    )
     private var allTasks: [OrbitTask]
 
     private var openTasks: [OrbitTask] { allTasks.filter { !$0.isCompleted } }
@@ -240,7 +243,7 @@ struct ReviewView: View {
 
     private func delete(_ task: OrbitTask) {
         NotificationManager.shared.cancelReminder(for: task.id)
-        modelContext.delete(task)
+        TaskTrash.moveToTrash(task, in: modelContext)
         save()
     }
 

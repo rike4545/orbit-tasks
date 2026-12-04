@@ -5,7 +5,10 @@ import Combine
 struct FocusNowView: View {
     @Environment(\.modelContext) private var modelContext
 
-    @Query(sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)])
+    @Query(
+        filter: OrbitTask.livePredicate,
+        sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
+    )
     private var allTasks: [OrbitTask]
 
     @State private var selectedID: UUID? = nil
