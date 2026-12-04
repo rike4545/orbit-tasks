@@ -93,22 +93,7 @@
 
 "settings.remove_ads.title" = "移除广告";
 "settings.remove_ads.active" = "此账号已移除广告。";
-"settings.remove_ads.button" = "移除广告";
-"settings.remove_ads.description" = "一次性购买。将移除所有横幅和插页广告。";
-"settings.restore_purchases" = "恢复购买";
 
-"purchases.status.load_failed" = "无法加载购买选项。";
-"purchases.status.unavailable" = "“移除广告”暂不可用。";
-"purchases.status.success" = "广告已成功移除。";
-"purchases.status.completed" = "购买已完成。";
-"purchases.status.cancelled" = "购买已取消。";
-"purchases.status.pending" = "购买等待批准。";
-"purchases.status.unknown" = "购买状态未知。";
-"purchases.status.failed" = "购买失败，请重试。";
-"purchases.status.restored" = "购买已恢复。";
-"purchases.status.none_to_restore" = "没有可恢复的购买。";
-"purchases.status.restore_failed" = "恢复失败，请重试。";
-"purchases.status.verify_failed" = "无法验证购买更新。";
 
 "ads.label" = "广告";
 "settings.ad_privacy" = "广告隐私选项";

@@ -12,17 +12,18 @@ enum OrbitMonetizationKeys {
     }
 }
 
+/// Orbit Tasks no longer sells anything: the app is free and shows ads.
+///
+/// People who bought the old one-time Remove Ads purchase keep what they paid
+/// for. This only reads their existing App Store entitlement (which follows
+/// their Apple Account to new devices on its own); it never offers, loads or
+/// sells a product.
 @MainActor
 final class OrbitPurchaseManager: ObservableObject {
     nonisolated static let removeAdsProductID = "orbit.remove_ads"
 
-    @Published private(set) var removeAdsProduct: Product?
     @Published private(set) var hasRemovedAds: Bool
-    @Published private(set) var isLoadingProducts = false
-    @Published private(set) var isPurchasing = false
-    @Published private(set) var isRestoringPurchases = false
     @Published private(set) var isEntitlementCheckComplete = false
-    @Published var statusMessage: String?
 
     private var updatesTask: Task<Void, Never>?
 
@@ -34,97 +35,11 @@ final class OrbitPurchaseManager: ObservableObject {
 
         Task {
             await refreshEntitlements()
-            await loadProducts()
         }
     }
 
     deinit {
         updatesTask?.cancel()
-    }
-
-    var removeAdsPriceText: String? {
-        removeAdsProduct?.displayPrice
-    }
-
-    func loadProducts() async {
-        guard !isLoadingProducts else { return }
-        isLoadingProducts = true
-        defer { isLoadingProducts = false }
-
-        do {
-            let products = try await Product.products(for: [Self.removeAdsProductID])
-            guard let product = products.first(where: { $0.id == Self.removeAdsProductID }),
-                  product.type == .nonConsumable else {
-                removeAdsProduct = nil
-                statusMessage = "Remove Ads is temporarily unavailable. Please try again later."
-                return
-            }
-            removeAdsProduct = product
-            statusMessage = nil
-        } catch {
-            removeAdsProduct = nil
-            statusMessage = L10n.string("purchases.status.load_failed")
-        }
-    }
-
-    func purchaseRemoveAds() async {
-        guard !isPurchasing, !isRestoringPurchases else { return }
-        isPurchasing = true
-        defer { isPurchasing = false }
-
-        if removeAdsProduct == nil {
-            await loadProducts()
-        }
-
-        guard let product = removeAdsProduct else {
-            statusMessage = L10n.string("purchases.status.unavailable")
-            return
-        }
-
-        do {
-            let result = try await product.purchase()
-            switch result {
-            case .success(let verification):
-                let transaction = try Self.checkVerified(verification)
-                guard transaction.productID == Self.removeAdsProductID,
-                      transaction.revocationDate == nil else {
-                    statusMessage = L10n.string("purchases.status.verify_failed")
-                    return
-                }
-                await transaction.finish()
-                await refreshEntitlements()
-                statusMessage = hasRemovedAds
-                    ? L10n.string("purchases.status.success")
-                    : L10n.string("purchases.status.completed")
-
-            case .userCancelled:
-                statusMessage = L10n.string("purchases.status.cancelled")
-
-            case .pending:
-                statusMessage = L10n.string("purchases.status.pending")
-
-            @unknown default:
-                statusMessage = L10n.string("purchases.status.unknown")
-            }
-        } catch {
-            statusMessage = L10n.string("purchases.status.failed")
-        }
-    }
-
-    func restorePurchases() async {
-        guard !isPurchasing, !isRestoringPurchases else { return }
-        isRestoringPurchases = true
-        defer { isRestoringPurchases = false }
-
-        do {
-            try await AppStore.sync()
-            await refreshEntitlements()
-            statusMessage = hasRemovedAds
-                ? L10n.string("purchases.status.restored")
-                : L10n.string("purchases.status.none_to_restore")
-        } catch {
-            statusMessage = L10n.string("purchases.status.restore_failed")
-        }
     }
 
     func refreshEntitlements() async {
@@ -148,39 +63,14 @@ final class OrbitPurchaseManager: ObservableObject {
         OrbitAds.entitlementDidResolve()
     }
 
+    /// Picks up refunds and family-sharing changes to an earlier purchase.
     private func observeTransactionUpdates() -> Task<Void, Never> {
-        let removeAdsProductID = Self.removeAdsProductID
-
-        return Task.detached { [weak self, removeAdsProductID] in
-            guard let self else { return }
+        Task.detached { [weak self] in
             for await result in Transaction.updates {
-                do {
-                    let transaction = try Self.checkVerified(result)
-                    guard transaction.productID == removeAdsProductID else {
-                        await transaction.finish()
-                        continue
-                    }
-                    await transaction.finish()
-                    await self.refreshEntitlements()
-                } catch {
-                    await MainActor.run {
-                        self.statusMessage = L10n.string("purchases.status.verify_failed")
-                    }
-                }
+                guard case .verified(let transaction) = result else { continue }
+                await transaction.finish()
+                await self?.refreshEntitlements()
             }
         }
     }
-
-    nonisolated private static func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
-        switch result {
-        case .verified(let safe):
-            return safe
-        case .unverified:
-            throw PurchaseError.failedVerification
-        }
-    }
-}
-
-private enum PurchaseError: Error {
-    case failedVerification
 }

@@ -93,22 +93,7 @@
 
 "settings.remove_ads.title" = "移除廣告";
 "settings.remove_ads.active" = "此帳號已移除廣告。";
-"settings.remove_ads.button" = "移除廣告";
-"settings.remove_ads.description" = "一次性購買，可移除所有橫幅與插頁廣告。";
-"settings.restore_purchases" = "恢復購買";
 
-"purchases.status.load_failed" = "無法載入購買選項。";
-"purchases.status.unavailable" = "目前尚無法使用移除廣告。";
-"purchases.status.success" = "已成功移除廣告。";
-"purchases.status.completed" = "購買完成。";
-"purchases.status.cancelled" = "購買已取消。";
-"purchases.status.pending" = "購買等待核准中。";
-"purchases.status.unknown" = "購買狀態未知。";
-"purchases.status.failed" = "購買失敗，請再試一次。";
-"purchases.status.restored" = "已恢復購買。";
-"purchases.status.none_to_restore" = "沒有可恢復的購買。";
-"purchases.status.restore_failed" = "恢復失敗，請再試一次。";
-"purchases.status.verify_failed" = "無法驗證購買更新。";
 
 "ads.label" = "廣告";
 "settings.ad_privacy" = "廣告隱私選項";

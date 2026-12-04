@@ -103,22 +103,7 @@
 
 "settings.remove_ads.title" = "Remove Ads";
 "settings.remove_ads.active" = "Ads are removed on this account.";
-"settings.remove_ads.button" = "Remove Ads";
-"settings.remove_ads.description" = "One-time purchase. This removes all banner and interstitial ads.";
-"settings.restore_purchases" = "Restore Purchases";
 
-"purchases.status.load_failed" = "Couldn’t load purchase options.";
-"purchases.status.unavailable" = "Remove Ads is not available yet.";
-"purchases.status.success" = "Ads removed successfully.";
-"purchases.status.completed" = "Purchase completed.";
-"purchases.status.cancelled" = "Purchase cancelled.";
-"purchases.status.pending" = "Purchase is pending approval.";
-"purchases.status.unknown" = "Purchase status unknown.";
-"purchases.status.failed" = "Purchase failed. Please try again.";
-"purchases.status.restored" = "Purchases restored.";
-"purchases.status.none_to_restore" = "No purchases to restore.";
-"purchases.status.restore_failed" = "Restore failed. Please try again.";
-"purchases.status.verify_failed" = "Couldn’t verify a purchase update.";
 
 "ads.label" = "Ad";
 "settings.ad_privacy" = "Ad Privacy Choices";
