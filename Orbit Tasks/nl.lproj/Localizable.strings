@@ -93,22 +93,7 @@
 
 "settings.remove_ads.title" = "Advertenties verwijderen";
 "settings.remove_ads.active" = "Advertenties zijn verwijderd voor dit account.";
-"settings.remove_ads.button" = "Advertenties verwijderen";
-"settings.remove_ads.description" = "Eenmalige aankoop. Verwijdert alle banner- en interstitialadvertenties.";
-"settings.restore_purchases" = "Aankopen herstellen";
 
-"purchases.status.load_failed" = "Kon aankoopopties niet laden.";
-"purchases.status.unavailable" = "Advertenties verwijderen is nog niet beschikbaar.";
-"purchases.status.success" = "Advertenties succesvol verwijderd.";
-"purchases.status.completed" = "Aankoop voltooid.";
-"purchases.status.cancelled" = "Aankoop geannuleerd.";
-"purchases.status.pending" = "Aankoop wacht op goedkeuring.";
-"purchases.status.unknown" = "Onbekende aankoopstatus.";
-"purchases.status.failed" = "Aankoop mislukt. Probeer opnieuw.";
-"purchases.status.restored" = "Aankopen hersteld.";
-"purchases.status.none_to_restore" = "Geen aankopen om te herstellen.";
-"purchases.status.restore_failed" = "Herstellen mislukt. Probeer opnieuw.";
-"purchases.status.verify_failed" = "Kon een aankoopupdate niet verifieren.";
 
 "ads.label" = "Advertentie";
 "settings.ad_privacy" = "Privacyopties voor advertenties";

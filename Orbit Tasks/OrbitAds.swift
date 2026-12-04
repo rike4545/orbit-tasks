@@ -179,8 +179,6 @@ enum OrbitAds {
 
         hasResolvedConsent = true
         startAdManagersIfAllowed()
-        // Consent is settled: the Remove Ads offer and 30-day reminder may run.
-        AdSupportCenter.shared.consentFlowDidFinish()
     }
 
     @MainActor

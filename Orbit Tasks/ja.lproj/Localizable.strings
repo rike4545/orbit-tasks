@@ -93,22 +93,7 @@
 
 "settings.remove_ads.title" = "広告を削除";
 "settings.remove_ads.active" = "このアカウントでは広告が削除されています。";
-"settings.remove_ads.button" = "広告を削除";
-"settings.remove_ads.description" = "買い切りです。バナー広告とインタースティシャル広告をすべて削除します。";
-"settings.restore_purchases" = "購入を復元";
 
-"purchases.status.load_failed" = "購入オプションを読み込めませんでした。";
-"purchases.status.unavailable" = "「広告を削除」はまだ利用できません。";
-"purchases.status.success" = "広告を削除しました。";
-"purchases.status.completed" = "購入が完了しました。";
-"purchases.status.cancelled" = "購入はキャンセルされました。";
-"purchases.status.pending" = "購入は承認待ちです。";
-"purchases.status.unknown" = "購入状態が不明です。";
-"purchases.status.failed" = "購入に失敗しました。もう一度お試しください。";
-"purchases.status.restored" = "購入を復元しました。";
-"purchases.status.none_to_restore" = "復元する購入がありません。";
-"purchases.status.restore_failed" = "復元に失敗しました。もう一度お試しください。";
-"purchases.status.verify_failed" = "購入更新を確認できませんでした。";
 
 "ads.label" = "広告";
 "settings.ad_privacy" = "広告のプライバシー設定";
