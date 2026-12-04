@@ -34,10 +34,7 @@ struct Orbit_TasksApp: App {
                 .modelContainer(container)
                 .onChange(of: scenePhase) { _, newPhase in
                     switch newPhase {
-                    case .active:
-                        OrbitAppOpenAdManager.shared.sceneDidBecomeActive()
                     case .background:
-                        OrbitAppOpenAdManager.shared.sceneDidEnterBackground()
                         OrbitSpotlight.reindex()
                     default:
                         break
