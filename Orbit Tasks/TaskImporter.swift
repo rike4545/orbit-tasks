@@ -319,7 +319,7 @@ private struct TagLookup {
 
 /// A small RFC 4180 CSV reader: quoted fields, doubled quotes, and line
 /// breaks inside quotes.
-enum CSVParser {
+nonisolated enum CSVParser {
     static func parse(_ text: String) -> [[String]] {
         var rows: [[String]] = []
         var row: [String] = []
