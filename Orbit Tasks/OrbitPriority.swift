@@ -413,3 +413,27 @@ public final class OrbitTask: Identifiable {
         stopTimer()
     }
 }
+
+// MARK: - Shared query filters
+
+extension OrbitTask {
+    /// Open tasks that are not in the Trash.
+    static let openPredicate = #Predicate<OrbitTask> { task in
+        task.isCompleted == false && task.trashedAt == nil
+    }
+
+    /// Completed tasks that are not in the Trash.
+    static let completedPredicate = #Predicate<OrbitTask> { task in
+        task.isCompleted == true && task.trashedAt == nil
+    }
+
+    /// Every task that is not in the Trash.
+    static let livePredicate = #Predicate<OrbitTask> { task in
+        task.trashedAt == nil
+    }
+
+    /// Tasks in the Trash.
+    static let trashedPredicate = #Predicate<OrbitTask> { task in
+        task.trashedAt != nil
+    }
+}

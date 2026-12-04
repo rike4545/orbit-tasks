@@ -15,7 +15,7 @@ struct InboxView: View {
 
     // Fetch open tasks only; filter in memory for reliability (avoids SwiftData predicate edge cases).
     @Query(
-        filter: #Predicate<OrbitTask> { t in t.isCompleted == false && t.trashedAt == nil },
+        filter: OrbitTask.openPredicate,
         sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
     )
     private var openTasks: [OrbitTask]

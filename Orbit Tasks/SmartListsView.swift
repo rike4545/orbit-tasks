@@ -8,7 +8,7 @@ struct SmartListsView: View {
     @Environment(\.modelContext) private var modelContext
 
     @Query(
-        filter: #Predicate<OrbitTask> { t in t.trashedAt == nil },
+        filter: OrbitTask.livePredicate,
         sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
     )
     private var allTasks: [OrbitTask]

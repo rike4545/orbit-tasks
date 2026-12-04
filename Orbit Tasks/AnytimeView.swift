@@ -11,7 +11,7 @@ struct AnytimeView: View {
     @Environment(\.modelContext) private var modelContext
 
     @Query(
-        filter: #Predicate<OrbitTask> { task in task.isCompleted == false && task.trashedAt == nil },
+        filter: OrbitTask.openPredicate,
         sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
     )
     private var openTasks: [OrbitTask]

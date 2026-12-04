@@ -12,7 +12,7 @@ struct TrashView: View {
     @Environment(\.modelContext) private var modelContext
 
     @Query(
-        filter: #Predicate<OrbitTask> { t in t.trashedAt != nil },
+        filter: OrbitTask.trashedPredicate,
         sort: [SortDescriptor(\OrbitTask.trashedAt, order: .reverse)]
     )
     private var trashedTasks: [OrbitTask]

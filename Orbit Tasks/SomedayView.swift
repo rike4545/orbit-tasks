@@ -12,7 +12,7 @@ struct SomedayView: View {
     @State private var showAddTask = false
 
     @Query(
-        filter: #Predicate<OrbitTask> { task in task.isCompleted == false && task.trashedAt == nil },
+        filter: OrbitTask.openPredicate,
         sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
     )
     private var openTasks: [OrbitTask]

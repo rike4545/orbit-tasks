@@ -22,12 +22,12 @@ struct BrowseView: View {
     private var tags: [OrbitTag]
 
     @Query(
-        filter: #Predicate<OrbitTask> { t in t.trashedAt == nil },
+        filter: OrbitTask.livePredicate,
         sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
     )
     private var allTasks: [OrbitTask]
 
-    @Query(filter: #Predicate<OrbitTask> { t in t.trashedAt != nil })
+    @Query(filter: OrbitTask.trashedPredicate)
     private var trashedTasks: [OrbitTask]
 
     @State private var activeSheet: BrowseSheet?
@@ -263,13 +263,13 @@ struct ProjectDetailView: View {
     let project: OrbitProject
 
     @Query(
-        filter: #Predicate<OrbitTask> { t in t.isCompleted == false && t.trashedAt == nil },
+        filter: OrbitTask.openPredicate,
         sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
     )
     private var openTasks: [OrbitTask]
 
     @Query(
-        filter: #Predicate<OrbitTask> { t in t.isCompleted == true && t.trashedAt == nil },
+        filter: OrbitTask.completedPredicate,
         sort: [SortDescriptor(\OrbitTask.completedAt, order: .reverse)]
     )
     private var completedTasks: [OrbitTask]

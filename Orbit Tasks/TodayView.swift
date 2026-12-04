@@ -14,7 +14,7 @@ struct TodayView: View {
     @Environment(\.editMode) private var editMode
 
     @Query(
-        filter: #Predicate<OrbitTask> { t in t.isCompleted == false && t.trashedAt == nil },
+        filter: OrbitTask.openPredicate,
         sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
     )
     private var openTasks: [OrbitTask]
