@@ -1,6 +1,7 @@
 import SwiftUI
+import CoreSpotlight
 
-private enum OrbitRootSection: String, CaseIterable, Identifiable {
+enum OrbitRootSection: String, CaseIterable, Identifiable {
     case inbox, today, plan, review, browse, search, settings
 
     var id: String { rawValue }
@@ -49,6 +50,7 @@ struct RootView: View {
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedSection: OrbitRootSection = .inbox
+    @ObservedObject private var router = OrbitRouter.shared
 
     var body: some View {
         Group {
@@ -98,6 +100,23 @@ struct RootView: View {
         }
         .task {
             await OrbitAds.startMonetizationAfterLaunchIfNeeded()
+        }
+        .onChange(of: router.requestedSection) { _, section in
+            guard let section else { return }
+            selectedSection = section
+            router.requestedSection = nil
+        }
+        .onAppear {
+            if let section = router.requestedSection {
+                selectedSection = section
+                router.requestedSection = nil
+            }
+        }
+        .onContinueUserActivity(OrbitSpotlight.activityType) { activity in
+            if let id = OrbitSpotlight.taskID(from: activity) { router.openTask(id: id) }
+        }
+        .onContinueUserActivity(CSSearchableItemActionType) { activity in
+            if let id = OrbitSpotlight.taskID(from: activity) { router.openTask(id: id) }
         }
     }
 

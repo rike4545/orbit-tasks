@@ -16,7 +16,7 @@ struct Orbit_TasksApp: App {
     @StateObject private var experience = OrbitExperience.shared
     @Environment(\.scenePhase) private var scenePhase
 
-    private let container: ModelContainer = OrbitModelContainer.make()
+    private let container: ModelContainer = OrbitModelContainer.shared
 
     init() {
         FirebaseBootstrap.configureIfAvailable()
@@ -38,6 +38,7 @@ struct Orbit_TasksApp: App {
                         OrbitAppOpenAdManager.shared.sceneDidBecomeActive()
                     case .background:
                         OrbitAppOpenAdManager.shared.sceneDidEnterBackground()
+                        OrbitSpotlight.reindex()
                     default:
                         break
                     }
@@ -49,6 +50,10 @@ struct Orbit_TasksApp: App {
 // MARK: - Container factory with recovery
 
 enum OrbitModelContainer {
+
+    /// The one container the app, Siri and Shortcuts all use, so they never
+    /// open the store twice.
+    @MainActor static let shared: ModelContainer = make()
 
     static func make() -> ModelContainer {
         let schema = Schema([
