@@ -118,7 +118,7 @@ nonisolated enum OrbitIntentSection: String, AppEnum {
 
 // MARK: - Add a task
 
-nonisolated struct AddTaskIntent: AppIntent {
+struct AddTaskIntent: AppIntent {
     static let title: LocalizedStringResource = "Add Task"
     static let description = IntentDescription("Adds a task to Orbit Tasks. Dates in the title, like “tomorrow 9am”, are picked up.")
 
@@ -189,7 +189,7 @@ nonisolated struct AddTaskIntent: AppIntent {
 
 // MARK: - Complete a task
 
-nonisolated struct CompleteTaskIntent: AppIntent {
+struct CompleteTaskIntent: AppIntent {
     static let title: LocalizedStringResource = "Complete Task"
     static let description = IntentDescription("Marks a task as done. A repeating task schedules its next one.")
 
@@ -215,7 +215,7 @@ nonisolated struct CompleteTaskIntent: AppIntent {
 
 // MARK: - What's on Today
 
-nonisolated struct TodayTasksIntent: AppIntent {
+struct TodayTasksIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Today's Tasks"
     static let description = IntentDescription("Lists the open tasks scheduled for today, including overdue ones.")
 
@@ -241,7 +241,7 @@ nonisolated struct TodayTasksIntent: AppIntent {
 
 // MARK: - Open a list or a task
 
-nonisolated struct OpenSectionIntent: AppIntent {
+struct OpenSectionIntent: AppIntent {
     static let title: LocalizedStringResource = "Open List"
     static let description = IntentDescription("Opens Orbit Tasks to Inbox, Today, Plan, Review, Browse or Search.")
     static let openAppWhenRun = true
@@ -269,7 +269,7 @@ nonisolated struct OpenSectionIntent: AppIntent {
     }
 }
 
-nonisolated struct OpenTaskIntent: OpenIntent {
+struct OpenTaskIntent: OpenIntent {
     static let title: LocalizedStringResource = "Open Task"
 
     @Parameter(title: "Task")
