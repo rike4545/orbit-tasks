@@ -29,8 +29,6 @@ final class OrbitPurchaseManager: ObservableObject {
 
     init() {
         hasRemovedAds = UserDefaults.standard.bool(forKey: OrbitMonetizationKeys.adsRemovedEntitlement)
-        OrbitInterstitialAdManager.shared.setAdsRemoved(hasRemovedAds)
-        OrbitAppOpenAdManager.shared.setAdsRemoved(hasRemovedAds)
         updatesTask = observeTransactionUpdates()
 
         Task {
@@ -58,8 +56,6 @@ final class OrbitPurchaseManager: ObservableObject {
         UserDefaults.standard.set(entitled, forKey: OrbitMonetizationKeys.adsRemovedEntitlement)
         isEntitlementCheckComplete = true
         OrbitMonetizationKeys.entitlementResolved = true
-        OrbitInterstitialAdManager.shared.setAdsRemoved(entitled)
-        OrbitAppOpenAdManager.shared.setAdsRemoved(entitled)
         OrbitAds.entitlementDidResolve()
     }
 

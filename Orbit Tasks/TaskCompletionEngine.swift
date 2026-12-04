@@ -4,13 +4,11 @@ import SwiftData
 @MainActor
 enum TaskCompletionEngine {
 
-    /// Completes one task: saves, plays the success haptic and counts the
-    /// completion for ad pacing.
+    /// Completes one task: saves and plays the success haptic.
     static func complete(_ task: OrbitTask, in modelContext: ModelContext) {
         markComplete(task, in: modelContext)
         try? modelContext.save()
         TaskHaptics.success()
-        OrbitInterstitialAdManager.shared.recordTaskCompletionEvent()
     }
 
     /// Completes several tasks at once with a single save and haptic.
@@ -19,7 +17,6 @@ enum TaskCompletionEngine {
         for task in tasks { markComplete(task, in: modelContext) }
         try? modelContext.save()
         TaskHaptics.success()
-        OrbitInterstitialAdManager.shared.recordTaskCompletionEvent()
     }
 
     /// Marks a task done and creates its next occurrence if it repeats.

@@ -34,10 +34,6 @@ final class OrbitExperience: ObservableObject {
         hasCompletedOnboarding && secondsSinceLaunch >= 30
     }
 
-    var canShowAppOpenAds: Bool {
-        hasCompletedOnboarding && secondsSinceLaunch >= 60
-    }
-
     func beginSession() {
         launchTime = Date()
         scheduleAdThresholdRefreshes()
@@ -47,8 +43,6 @@ final class OrbitExperience: ObservableObject {
         hasCompletedOnboarding = true
         defaults.set(true, forKey: Keys.hasCompletedOnboarding)
         scheduleAdThresholdRefreshes()
-        OrbitInterstitialAdManager.shared.start()
-        OrbitAppOpenAdManager.shared.start()
     }
 
     private func scheduleAdThresholdRefreshes() {
@@ -56,7 +50,7 @@ final class OrbitExperience: ObservableObject {
         adRefreshTask = Task { @MainActor in
             objectWillChange.send()
 
-            for threshold in [30.0, 60.0] {
+            for threshold in [30.0] {
                 let delay = max(0, threshold - secondsSinceLaunch)
                 guard delay > 0 else { continue }
 

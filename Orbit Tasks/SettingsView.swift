@@ -128,66 +128,12 @@ struct SettingsView: View {
                     )
                 )
 
-                Toggle(
-                    "Disable interstitials",
-                    isOn: Binding(
-                        get: { OrbitAds.disableInterstitialsForDebug },
-                        set: { disabled in
-                            OrbitAds.setDisableInterstitialsForDebug(disabled)
-                            adDebugStatus = disabled ? "Interstitials disabled." : "Interstitials enabled."
-                        }
-                    )
-                )
-
-                Toggle(
-                    "Disable app open ads",
-                    isOn: Binding(
-                        get: { OrbitAds.disableAppOpenAdsForDebug },
-                        set: { disabled in
-                            OrbitAds.setDisableAppOpenAdsForDebug(disabled)
-                            adDebugStatus = disabled ? "App open ads disabled." : "App open ads enabled."
-                        }
-                    )
-                )
-
                 HStack {
                     Text("Banner Unit")
                     Spacer()
                     Text(OrbitAds.bannerAdUnitID)
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
-                }
-
-                HStack {
-                    Text("Interstitial Unit")
-                    Spacer()
-                    Text(OrbitAds.interstitialAdUnitID)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                }
-
-                HStack {
-                    Text("App Open Unit")
-                    Spacer()
-                    Text(OrbitAds.appOpenAdUnitID)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                }
-
-                Button("Preload interstitial") {
-                    adDebugStatus = OrbitAds.preloadInterstitialForDebug()
-                }
-
-                Button("Show interstitial now") {
-                    adDebugStatus = OrbitAds.presentInterstitialForDebug()
-                }
-
-                Button("Preload app open") {
-                    adDebugStatus = OrbitAds.preloadAppOpenForDebug()
-                }
-
-                Button("Show app open now") {
-                    adDebugStatus = OrbitAds.presentAppOpenForDebug()
                 }
 
                 Button("Open Ad Inspector") {
