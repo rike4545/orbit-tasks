@@ -12,7 +12,7 @@ enum OrbitMonetizationKeys {
     }
 }
 
-/// Orbit Tasks no longer sells anything: the app is free and shows ads.
+/// Orbit Tasks no longer sells an in-app purchase; it shows ads.
 ///
 /// People who bought the old one-time Remove Ads purchase keep what they paid
 /// for. This only reads their existing App Store entitlement (which follows
