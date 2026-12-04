@@ -271,6 +271,12 @@ public final class OrbitTask: Identifiable {
     public var repeatInterval: Int
     public var repeatWeekdayMaskRaw: Int
     public var repeatEndDate: Date?
+    /// When true the next occurrence is counted from the day the task is
+    /// completed ("3 days after done") instead of from its scheduled date.
+    public var repeatFromCompletion: Bool = false
+
+    /// Set when the task is moved to the Trash; nil for live tasks.
+    public var trashedAt: Date?
 
     public var project: OrbitProject?
     public var projectHeading: String?
@@ -341,6 +347,8 @@ public final class OrbitTask: Identifiable {
     public func touch() {
         updatedAt = Date()
     }
+
+    public var isTrashed: Bool { trashedAt != nil }
 
     public var priority: OrbitPriority {
         get { OrbitPriority(rawValue: priorityRaw) ?? .none }

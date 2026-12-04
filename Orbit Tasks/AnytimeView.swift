@@ -11,7 +11,7 @@ struct AnytimeView: View {
     @Environment(\.modelContext) private var modelContext
 
     @Query(
-        filter: #Predicate<OrbitTask> { task in task.isCompleted == false },
+        filter: #Predicate<OrbitTask> { task in task.isCompleted == false && task.trashedAt == nil },
         sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
     )
     private var openTasks: [OrbitTask]
@@ -121,7 +121,7 @@ struct AnytimeView: View {
 
     private func delete(_ task: OrbitTask) {
         NotificationManager.shared.cancelReminder(for: task.id)
-        modelContext.delete(task)
+        TaskTrash.moveToTrash(task, in: modelContext)
         try? modelContext.save()
     }
 }

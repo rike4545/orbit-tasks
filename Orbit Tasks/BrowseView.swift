@@ -21,13 +21,23 @@ struct BrowseView: View {
     @Query(sort: [SortDescriptor(\OrbitTag.name, order: .forward)])
     private var tags: [OrbitTag]
 
-    @Query(sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)])
+    @Query(
+        filter: #Predicate<OrbitTask> { t in t.trashedAt == nil },
+        sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
+    )
     private var allTasks: [OrbitTask]
+
+    @Query(filter: #Predicate<OrbitTask> { t in t.trashedAt != nil })
+    private var trashedTasks: [OrbitTask]
 
     @State private var activeSheet: BrowseSheet?
 
     private var openTasks: [OrbitTask] {
         allTasks.filter { !$0.isCompleted }
+    }
+
+    private var upcomingCount: Int {
+        openTasks.filter { UpcomingView.isUpcoming($0) }.count
     }
 
     private var anytimeCount: Int {
@@ -46,6 +56,12 @@ struct BrowseView: View {
         List {
             Section(L10n.string("browse.section.lists")) {
                 NavigationLink {
+                    UpcomingView()
+                } label: {
+                    listRow(title: "Upcoming", systemImage: "calendar", count: upcomingCount)
+                }
+
+                NavigationLink {
                     AnytimeView()
                 } label: {
                     listRow(title: L10n.string("browse.anytime"), systemImage: "tray.and.arrow.down", count: anytimeCount)
@@ -61,6 +77,12 @@ struct BrowseView: View {
                     LogbookView()
                 } label: {
                     listRow(title: L10n.string("browse.logbook"), systemImage: "checkmark.circle", count: logbookCount)
+                }
+
+                NavigationLink {
+                    TrashView()
+                } label: {
+                    listRow(title: "Trash", systemImage: "trash", count: trashedTasks.count)
                 }
             }
 
@@ -104,7 +126,7 @@ struct BrowseView: View {
                         HStack {
                             Text(tag.name)
                             Spacer()
-                            Text("\(tag.tasks.filter { !$0.isCompleted }.count)")
+                            Text("\(tag.tasks.filter { !$0.isCompleted && !$0.isTrashed }.count)")
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -241,13 +263,13 @@ struct ProjectDetailView: View {
     let project: OrbitProject
 
     @Query(
-        filter: #Predicate<OrbitTask> { t in t.isCompleted == false },
+        filter: #Predicate<OrbitTask> { t in t.isCompleted == false && t.trashedAt == nil },
         sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
     )
     private var openTasks: [OrbitTask]
 
     @Query(
-        filter: #Predicate<OrbitTask> { t in t.isCompleted == true },
+        filter: #Predicate<OrbitTask> { t in t.isCompleted == true && t.trashedAt == nil },
         sort: [SortDescriptor(\OrbitTask.completedAt, order: .reverse)]
     )
     private var completedTasks: [OrbitTask]
@@ -443,7 +465,7 @@ struct ProjectDetailView: View {
 
     private func delete(_ task: OrbitTask) {
         NotificationManager.shared.cancelReminder(for: task.id)
-        modelContext.delete(task)
+        TaskTrash.moveToTrash(task, in: modelContext)
         try? modelContext.save()
     }
 
@@ -468,7 +490,7 @@ struct TagDetailView: View {
     let tag: OrbitTag
 
     private var openTasks: [OrbitTask] {
-        tag.tasks.filter { !$0.isCompleted }
+        tag.tasks.filter { !$0.isCompleted && !$0.isTrashed }
             .sorted {
                 let a = $0.scheduledAt ?? .distantFuture
                 let b = $1.scheduledAt ?? .distantFuture
@@ -494,12 +516,6 @@ struct TagDetailView: View {
     }
 
     private func toggleDone(_ task: OrbitTask) {
-        task.isCompleted = true
-        task.completedAt = Date()
-        task.touch()
-        try? modelContext.save()
-        NotificationManager.shared.cancelReminder(for: task.id)
-        TaskHaptics.success()
-        OrbitInterstitialAdManager.shared.recordTaskCompletionEvent()
+        TaskCompletionEngine.complete(task, in: modelContext)
     }
 }

@@ -105,6 +105,10 @@ struct SettingsView: View {
                 Toggle("24-hour time", isOn: $settings.use24HourTime)
             }
 
+            CalendarSettingsSection()
+
+            ImportSettingsSection()
+
             Section(L10n.string("settings.remove_ads.title")) {
                 if purchases.hasRemovedAds {
                     Label(L10n.string("settings.remove_ads.active"), systemImage: "checkmark.seal.fill")

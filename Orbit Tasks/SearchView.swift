@@ -4,7 +4,10 @@ import SwiftData
 struct SearchView: View {
     @Environment(\.modelContext) private var modelContext
 
-    @Query(sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)])
+    @Query(
+        filter: #Predicate<OrbitTask> { t in t.trashedAt == nil },
+        sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
+    )
     private var allTasks: [OrbitTask]
 
     @Query(sort: [SortDescriptor(\OrbitArea.name, order: .forward)])

@@ -80,6 +80,16 @@ struct TaskEditorSheet: View {
     @State private var selectedTagIDs: Set<UUID> = []
     @State private var checklistItems: [ChecklistDraftItem] = []
 
+    // Repeat
+    @State private var repeatFrequency: OrbitRepeatFrequency = .none
+    @State private var repeatInterval: Int = 1
+    @State private var repeatWeekdays: OrbitRecurrenceWeekdayMask = []
+    @State private var repeatFromCompletion: Bool = false
+    @State private var repeatEndDate: Date? = nil
+
+    // Notes show rendered Markdown until tapped.
+    @FocusState private var notesFocused: Bool
+
     // Attachments
     @State private var photoItem: PhotosPickerItem? = nil
     @State private var showFileImporter: Bool = false
@@ -103,6 +113,7 @@ struct TaskEditorSheet: View {
                 taskSection
                 checklistSection
                 planSection
+                repeatSection
                 organizeSection
                 moreSection
                 attachmentsSection
@@ -161,8 +172,17 @@ struct TaskEditorSheet: View {
             TextField("Title", text: $title)
                 .textInputAutocapitalization(.sentences)
 
-            TextField("Notes", text: $notes, axis: .vertical)
-                .lineLimit(3...8)
+            if !notesFocused, let rendered = renderedNotes {
+                Text(rendered)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { notesFocused = true }
+                    .accessibilityHint("Double-tap to edit the notes")
+            } else {
+                TextField("Notes", text: $notes, axis: .vertical)
+                    .lineLimit(3...8)
+                    .focused($notesFocused)
+            }
 
             Button {
                 let parsed = NaturalLanguageDateParser.extractDate(from: title)
@@ -222,6 +242,98 @@ struct TaskEditorSheet: View {
             DateFieldRow(label: "Scheduled", date: $scheduledAt, systemImage: "calendar.badge.clock")
             DateFieldRow(label: "Deadline", date: $deadlineAt, systemImage: "flag")
         }
+    }
+
+    /// Notes rendered as Markdown (bold, italic, links, inline code), or nil
+    /// when there are no notes or they contain no formatting.
+    private var renderedNotes: AttributedString? {
+        let trimmed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return try? AttributedString(
+            markdown: notes,
+            options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        )
+    }
+
+    private var repeatSection: some View {
+        Section {
+            Picker("Repeat", selection: $repeatFrequency) {
+                ForEach(OrbitRepeatFrequency.allCases, id: \.self) { frequency in
+                    Text(frequency.label).tag(frequency)
+                }
+            }
+
+            if repeatFrequency != .none {
+                Stepper(value: $repeatInterval, in: 1...99) {
+                    Text(repeatIntervalText)
+                }
+
+                Picker("Count from", selection: $repeatFromCompletion) {
+                    Text("Scheduled date").tag(false)
+                    Text("Completion date").tag(true)
+                }
+
+                if repeatFrequency == .weekly && !repeatFromCompletion {
+                    weekdayPicker
+                }
+
+                DateFieldRow(label: "Ends", date: $repeatEndDate, systemImage: "calendar.badge.minus")
+            }
+        } header: {
+            Text("Repeat")
+        } footer: {
+            if repeatFrequency != .none {
+                Text(repeatFromCompletion
+                     ? "When you complete this task, the next one is scheduled counting from the day you complete it."
+                     : "When you complete this task, the next one is scheduled counting from this task's date.")
+            }
+        }
+    }
+
+    private var repeatIntervalText: String {
+        let n = repeatInterval
+        switch repeatFrequency {
+        case .daily: return n == 1 ? "Every day" : "Every \(n) days"
+        case .weekly: return n == 1 ? "Every week" : "Every \(n) weeks"
+        case .monthly: return n == 1 ? "Every month" : "Every \(n) months"
+        case .yearly: return n == 1 ? "Every year" : "Every \(n) years"
+        case .none: return ""
+        }
+    }
+
+    private var weekdayPicker: some View {
+        let calendar = DateHelpers.calendar
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        let names = calendar.standaloneWeekdaySymbols
+        // Calendar weekdays are 1 (Sunday) to 7; start at the locale's first day.
+        let order = (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }
+        return HStack(spacing: 6) {
+            ForEach(order, id: \.self) { weekday in
+                let day = OrbitRecurrenceWeekdayMask.fromCalendarWeekday(weekday)
+                let isOn = repeatWeekdays.contains(day)
+                Button {
+                    if isOn { repeatWeekdays.remove(day) } else { repeatWeekdays.insert(day) }
+                } label: {
+                    Text(symbols[weekday - 1])
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(isOn ? Color.accentColor : Color.secondary.opacity(0.15), in: Circle())
+                        .foregroundStyle(isOn ? Color.white : Color.primary)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(names[weekday - 1])
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func applyRepeat(to task: OrbitTask) {
+        task.repeatFrequency = repeatFrequency
+        task.repeatInterval = max(1, repeatInterval)
+        task.repeatWeekdayMask = (repeatFrequency == .weekly && !repeatFromCompletion) ? repeatWeekdays : []
+        task.repeatFromCompletion = repeatFrequency != .none && repeatFromCompletion
+        task.repeatEndDate = repeatFrequency == .none ? nil : repeatEndDate
     }
 
     private var moreSection: some View {
@@ -389,7 +501,7 @@ struct TaskEditorSheet: View {
             Button(role: .destructive) {
                 deleteTask()
             } label: {
-                Label("Delete Task", systemImage: "trash")
+                Label("Move to Trash", systemImage: "trash")
             }
         }
     }
@@ -419,6 +531,12 @@ struct TaskEditorSheet: View {
             selectedProjectID = task.project?.id
             projectHeading = task.projectHeading ?? ""
             selectedTagIDs = Set(task.tags.map(\.id))
+            repeatFrequency = task.repeatFrequency
+            repeatInterval = max(1, task.repeatInterval)
+            repeatWeekdays = task.repeatWeekdayMask
+            repeatFromCompletion = task.repeatFromCompletion
+            repeatEndDate = task.repeatEndDate
+
             checklistItems = task.sortedChecklistItems.map {
                 ChecklistDraftItem(
                     id: $0.id,
@@ -572,6 +690,7 @@ struct TaskEditorSheet: View {
                 }
 
                 newTask.tags.append(contentsOf: selectedTags)
+                applyRepeat(to: newTask)
                 syncChecklistItems(on: newTask)
 
                 modelContext.insert(newTask)
@@ -608,6 +727,8 @@ struct TaskEditorSheet: View {
 
         task.tags.removeAll()
         task.tags.append(contentsOf: tags)
+
+        applyRepeat(to: task)
 
         task.touch()
     }
@@ -690,7 +811,7 @@ struct TaskEditorSheet: View {
     private func deleteTask() {
         guard case .edit(let task) = mode else { return }
         NotificationManager.shared.cancelReminder(for: task.id)
-        modelContext.delete(task)
+        TaskTrash.moveToTrash(task, in: modelContext)
         try? modelContext.save()
         dismiss()
     }

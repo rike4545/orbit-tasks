@@ -227,6 +227,10 @@
 			<string>3qcr597p9d.skadnetwork</string>
 		</dict>
 	</array>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Orbit Tasks shows your calendar events next to your tasks in Today and Upcoming. It only reads your calendars and never changes them.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Orbit Tasks reads your reminders when you choose to import them as tasks. It doesn't change your reminders.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Allow tracking so the ads you see are more relevant to you. You can change this at any time in Settings.</string>
 	<key>UIApplicationSceneManifest</key>

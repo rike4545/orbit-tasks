@@ -14,7 +14,7 @@ struct PlanView: View {
     @Environment(\.editMode) private var editMode
 
     @Query(
-        filter: #Predicate<OrbitTask> { t in t.isCompleted == false },
+        filter: #Predicate<OrbitTask> { t in t.isCompleted == false && t.trashedAt == nil },
         sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
     )
     private var openTasks: [OrbitTask]
@@ -276,18 +276,12 @@ struct PlanView: View {
     }
 
     private func toggleDone(_ task: OrbitTask) {
-        task.isCompleted = true
-        task.completedAt = Date()
-        task.touch()
-        try? modelContext.save()
-        NotificationManager.shared.cancelReminder(for: task.id)
-        TaskHaptics.success()
-        OrbitInterstitialAdManager.shared.recordTaskCompletionEvent()
+        TaskCompletionEngine.complete(task, in: modelContext)
     }
 
     private func delete(_ task: OrbitTask) {
         NotificationManager.shared.cancelReminder(for: task.id)
-        modelContext.delete(task)
+        TaskTrash.moveToTrash(task, in: modelContext)
         try? modelContext.save()
     }
 
@@ -390,16 +384,8 @@ struct PlanView: View {
     }
 
     private func batchComplete() {
-        for t in selectedPlanTasks() {
-            t.isCompleted = true
-            t.completedAt = Date()
-            t.touch()
-            NotificationManager.shared.cancelReminder(for: t.id)
-        }
-        try? modelContext.save()
+        TaskCompletionEngine.complete(selectedPlanTasks(), in: modelContext)
         selection.removeAll()
-        TaskHaptics.success()
-        OrbitInterstitialAdManager.shared.recordTaskCompletionEvent()
     }
 
     private func batchScheduleToday() {
@@ -429,7 +415,7 @@ struct PlanView: View {
     private func batchDelete() {
         for t in selectedPlanTasks() {
             NotificationManager.shared.cancelReminder(for: t.id)
-            modelContext.delete(t)
+            TaskTrash.moveToTrash(t, in: modelContext)
         }
         try? modelContext.save()
         selection.removeAll()

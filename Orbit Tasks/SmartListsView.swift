@@ -7,7 +7,10 @@ import SwiftData
 struct SmartListsView: View {
     @Environment(\.modelContext) private var modelContext
 
-    @Query(sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)])
+    @Query(
+        filter: #Predicate<OrbitTask> { t in t.trashedAt == nil },
+        sort: [SortDescriptor(\OrbitTask.updatedAt, order: .reverse)]
+    )
     private var allTasks: [OrbitTask]
 
     private var open: [OrbitTask] { allTasks.filter { !$0.isCompleted } }
