@@ -13,7 +13,6 @@ import UniformTypeIdentifiers
 import Vision
 import PDFKit
 import UIKit
-import StoreKit
 
 struct SettingsView: View {
     @EnvironmentObject private var settings: AppSettings
@@ -109,55 +108,10 @@ struct SettingsView: View {
 
             ImportSettingsSection()
 
-            Section(L10n.string("settings.remove_ads.title")) {
-                if purchases.hasRemovedAds {
+            if purchases.hasRemovedAds {
+                Section(L10n.string("settings.remove_ads.title")) {
                     Label(L10n.string("settings.remove_ads.active"), systemImage: "checkmark.seal.fill")
                         .foregroundStyle(.green)
-                } else if let price = purchases.removeAdsPriceText {
-                    Button {
-                        Task { await purchases.purchaseRemoveAds() }
-                    } label: {
-                        Label("\(L10n.string("settings.remove_ads.button")) (\(price))", systemImage: "cart.badge.plus")
-                    }
-                    .disabled(!purchases.isEntitlementCheckComplete || purchases.isPurchasing || purchases.isRestoringPurchases)
-
-                    Text("One-time purchase. Removes banner, interstitial, and app-open ads.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else if purchases.isLoadingProducts {
-                    HStack {
-                        ProgressView()
-                        Text("Loading App Store price…")
-                            .foregroundStyle(.secondary)
-                    }
-                } else {
-                    Text("The App Store price is currently unavailable. Check your connection and try again.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Button("Retry price lookup") {
-                        Task { await purchases.loadProducts() }
-                    }
-                    .disabled(purchases.isPurchasing || purchases.isRestoringPurchases)
-                }
-
-                Button {
-                    Task { await purchases.restorePurchases() }
-                } label: {
-                    if purchases.isRestoringPurchases {
-                        HStack {
-                            ProgressView()
-                            Text(L10n.string("settings.restore_purchases"))
-                        }
-                    } else {
-                        Text(L10n.string("settings.restore_purchases"))
-                    }
-                }
-                .disabled(!purchases.isEntitlementCheckComplete || purchases.isPurchasing || purchases.isRestoringPurchases)
-
-                if let status = purchases.statusMessage {
-                    Text(status)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -356,9 +310,6 @@ struct SettingsView: View {
             }
         }
         .navigationTitle(L10n.string("nav.settings"))
-        .task {
-            await purchases.loadProducts()
-        }
         .onDisappear {
             // Avoid runaway work if user navigates away.
             if isIndexing { cancelIndexing() }

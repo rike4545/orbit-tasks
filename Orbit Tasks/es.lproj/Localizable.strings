@@ -93,22 +93,7 @@
 
 "settings.remove_ads.title" = "Quitar anuncios";
 "settings.remove_ads.active" = "Los anuncios están quitados en esta cuenta.";
-"settings.remove_ads.button" = "Quitar anuncios";
-"settings.remove_ads.description" = "Compra única. Elimina banners e intersticiales.";
-"settings.restore_purchases" = "Restaurar compras";
 
-"purchases.status.load_failed" = "No se pudieron cargar las opciones de compra.";
-"purchases.status.unavailable" = "Quitar anuncios no está disponible todavía.";
-"purchases.status.success" = "Anuncios eliminados correctamente.";
-"purchases.status.completed" = "Compra completada.";
-"purchases.status.cancelled" = "Compra cancelada.";
-"purchases.status.pending" = "La compra está pendiente de aprobación.";
-"purchases.status.unknown" = "Estado de compra desconocido.";
-"purchases.status.failed" = "La compra falló. Inténtalo de nuevo.";
-"purchases.status.restored" = "Compras restauradas.";
-"purchases.status.none_to_restore" = "No hay compras para restaurar.";
-"purchases.status.restore_failed" = "Error al restaurar. Inténtalo de nuevo.";
-"purchases.status.verify_failed" = "No se pudo verificar una actualización de compra.";
 
 "ads.label" = "Anuncio";
 "settings.ad_privacy" = "Opciones de privacidad de anuncios";

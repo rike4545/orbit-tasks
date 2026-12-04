@@ -82,21 +82,6 @@
 "review.empty.done" = "Überblick abgeschlossen.";
 "settings.remove_ads.title" = "Werbung entfernen";
 "settings.remove_ads.active" = "Werbung ist für dieses Konto entfernt.";
-"settings.remove_ads.button" = "Werbung entfernen";
-"settings.remove_ads.description" = "Einmalkauf. Entfernt Banner- und Interstitial-Anzeigen.";
-"settings.restore_purchases" = "Käufe wiederherstellen";
-"purchases.status.load_failed" = "Kaufoptionen konnten nicht geladen werden.";
-"purchases.status.unavailable" = "Werbung entfernen ist derzeit nicht verfügbar.";
-"purchases.status.success" = "Werbung erfolgreich entfernt.";
-"purchases.status.completed" = "Kauf abgeschlossen.";
-"purchases.status.cancelled" = "Kauf abgebrochen.";
-"purchases.status.pending" = "Kauf wartet auf Genehmigung.";
-"purchases.status.unknown" = "Unbekannter Kaufstatus.";
-"purchases.status.failed" = "Kauf fehlgeschlagen. Bitte erneut versuchen.";
-"purchases.status.restored" = "Käufe wiederhergestellt.";
-"purchases.status.none_to_restore" = "Keine Käufe zum Wiederherstellen.";
-"purchases.status.restore_failed" = "Wiederherstellung fehlgeschlagen.";
-"purchases.status.verify_failed" = "Kaufaktualisierung konnte nicht verifiziert werden.";
 
 "ads.label" = "Anzeige";
 "settings.ad_privacy" = "Datenschutzeinstellungen für Werbung";
