@@ -370,7 +370,7 @@ struct OrbitBannerAd: View {
             if availableWidth >= 320 {
                 OrbitBannerAdRepresentable(
                     adUnitID: OrbitAdConfig.bannerAdUnitID,
-                    adSize: currentOrientationAnchoredAdaptiveBanner(width: availableWidth)
+                    adSize: largeAnchoredAdaptiveBanner(width: availableWidth)
                 )
                 .frame(width: availableWidth, height: bannerHeight)
             }
@@ -378,7 +378,7 @@ struct OrbitBannerAd: View {
     }
 
     private var bannerHeight: CGFloat {
-        max(currentOrientationAnchoredAdaptiveBanner(width: max(availableWidth, 320)).size.height, 50)
+        max(largeAnchoredAdaptiveBanner(width: max(availableWidth, 320)).size.height, 50)
     }
 }
 
