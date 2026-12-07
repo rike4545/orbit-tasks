@@ -27,7 +27,7 @@ jobs:
         if: steps.key.outputs.present == 'true'
         with:
           fetch-depth: 1
-      - uses: anthropics/claude-code-action@f3b070c88125d33dbae5653df5f143101d4ea9dc # v1.0.276, same pin as Riverhead-NY-Budget-Web-App
+      - uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6 # v1.0.276, same pin as Riverhead-NY-Budget-Web-App
         if: steps.key.outputs.present == 'true'
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
