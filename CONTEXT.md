@@ -5,6 +5,9 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 keep this file technical — no credentials, business plans or private notes.
 
 ## Current focus
+- GUI pass from `docs/DESIGN_REVIEW.md`: solid system fills for cards, rows and the timeline;
+  material kept only on the toast and bars; simpler hero card; no decorative background circle.
+  Unverified: edited on Linux, not built or screenshotted yet.
 - Close the feature gap with Things 3 (open PR #6) without adding in-app purchases.
 - Keep monetization to one fixed 320x50 banner (`Orbit Tasks/OrbitAds.swift`).
 
@@ -37,6 +40,8 @@ serving needs a release-like device build checked with Ad Inspector.
 - README improvement priorities (UI smoke tests, smaller feature files, a11y/localization checks).
 
 ## Pick up here
-Triage the open PRs against the banner-only / no-IAP decisions, then continue Things 3 parity.
+On a Mac: build and run unit tests (commands above), capture Today, Inbox, Upcoming and Settings in
+light and dark before and after the GUI pass, then check WCAG AA contrast of secondary text on the
+new fills. Then triage the open PRs and continue Things 3 parity.
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-18_

@@ -23,7 +23,7 @@ struct EmptyStateView: View {
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(12)
-                .background(Color.white.opacity(0.08), in: Circle())
+                .background(Color(uiColor: .tertiarySystemFill), in: Circle())
 
             Text(title)
                 .font(.headline.weight(.bold))

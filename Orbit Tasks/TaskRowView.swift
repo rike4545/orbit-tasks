@@ -45,10 +45,10 @@ struct TaskRowView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: OrbitUI.cardCornerRadius, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(.white.opacity(0.12), lineWidth: 1)
+            RoundedRectangle(cornerRadius: OrbitUI.cardCornerRadius, style: .continuous)
+                .strokeBorder(.quaternary, lineWidth: 1)
         )
         .contentShape(Rectangle())
     }
@@ -100,6 +100,6 @@ struct TaskRowView: View {
             .foregroundStyle(.secondary)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Color.white.opacity(0.08), in: Capsule(style: .continuous))
+            .background(Color(uiColor: .tertiarySystemFill), in: Capsule(style: .continuous))
     }
 }

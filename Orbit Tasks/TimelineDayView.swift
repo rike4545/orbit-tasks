@@ -115,7 +115,7 @@ struct TimelineDayView: View {
         }
         .padding(10)
         .frame(height: height, alignment: .topLeading)
-        .background(.thinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: OrbitUI.cardCornerRadius, style: .continuous))
     }
 }
