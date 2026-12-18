@@ -21,7 +21,7 @@ extension View {
     func orbitCardStyle() -> some View {
         self
             .padding(12)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: OrbitUI.cardCornerRadius, style: .continuous))
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: OrbitUI.cardCornerRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: OrbitUI.cardCornerRadius, style: .continuous)
                     .strokeBorder(.quaternary, lineWidth: 1)
@@ -31,40 +31,23 @@ extension View {
     func orbitHeroCardStyle() -> some View {
         self
             .padding(16)
-            .background(
-                LinearGradient(
-                    colors: [Color.white.opacity(0.18), Color.white.opacity(0.06)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                in: RoundedRectangle(cornerRadius: OrbitUI.heroCornerRadius, style: .continuous)
-            )
+            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: OrbitUI.heroCornerRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: OrbitUI.heroCornerRadius, style: .continuous)
-                    .strokeBorder(.white.opacity(0.22), lineWidth: 1)
+                    .strokeBorder(.quaternary, lineWidth: 1)
             )
-            .shadow(color: .black.opacity(0.14), radius: 16, y: 10)
     }
 
     func orbitScreenChrome() -> some View {
         self
             .scrollContentBackground(.hidden)
             .background(
-                ZStack {
-                    LinearGradient(
-                        colors: [Color.black.opacity(0.08), Color.clear],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .allowsHitTesting(false)
-
-                    Circle()
-                        .fill(Color.white.opacity(0.08))
-                        .frame(width: 240, height: 240)
-                        .blur(radius: 2)
-                        .offset(x: 140, y: -300)
-                        .allowsHitTesting(false)
-                }
+                LinearGradient(
+                    colors: [Color.black.opacity(0.08), Color.clear],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .allowsHitTesting(false)
             )
     }
 }
@@ -91,7 +74,7 @@ struct OrbitStatPill: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
-        .background(Color.white.opacity(0.11), in: Capsule(style: .continuous))
+        .background(Color(uiColor: .tertiarySystemFill), in: Capsule(style: .continuous))
     }
 }
 
