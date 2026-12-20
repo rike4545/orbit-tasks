@@ -9,7 +9,9 @@ keep this file technical — no credentials, business plans or private notes.
   material kept only on the toast and bars; simpler hero card; no decorative background circle.
   Unverified: edited on Linux, not built or screenshotted yet.
 - Close the feature gap with Things 3 (open PR #6) without adding in-app purchases.
-- Keep monetization to one fixed 320x50 banner (`Orbit Tasks/OrbitAds.swift`).
+- Keep monetization to one fixed 320x50 banner (`Orbit Tasks/OrbitAds.swift`). The slot now shows
+  only after an ad fills, collapses on no-fill, retries with capped backoff (8s to 300s), and is
+  labelled for VoiceOver. Unverified: edited on Linux, not built or run on a simulator yet.
 
 ## Decisions locked
 - No in-app purchases; ad-supported only (PR #27). Never describe the app as "free" anywhere (PR #28).
