@@ -1,6 +1,7 @@
 import XCTest
 @testable import Orbit_Tasks
 
+@MainActor
 final class OrbitBannerRetryPolicyTests: XCTestCase {
     func testDelayDoublesAfterEachFailedLoad() {
         XCTAssertEqual(OrbitBannerRetryPolicy.nextDelaySeconds(after: 8), 16)
