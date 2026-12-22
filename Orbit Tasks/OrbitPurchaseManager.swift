@@ -56,7 +56,7 @@ final class OrbitPurchaseManager: ObservableObject {
         UserDefaults.standard.set(entitled, forKey: OrbitMonetizationKeys.adsRemovedEntitlement)
         isEntitlementCheckComplete = true
         OrbitMonetizationKeys.entitlementResolved = true
-        OrbitAds.entitlementDidResolve()
+        OrbitAds.prepareIfNeeded()
     }
 
     /// Picks up refunds and family-sharing changes to an earlier purchase.

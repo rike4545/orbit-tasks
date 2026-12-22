@@ -37,6 +37,11 @@ serving needs a release-like device build checked with Ad Inspector.
   ad-free. Keep (honors prior purchases) or remove with its tests?
 - Open PRs to triage: #4 AdMob hardening, #5 Firebase Analytics, #7 calendar agenda,
   #11 CI minutes, #13 Dependabot auto-merge, #34 claude-code-action bump.
+- AdMob startup reworked (`OrbitAds.prepareIfNeeded`): consent, ATT, then SDK; buyers are never
+  prompted; offline consent is retried. Unverified: edited on Linux, needs build, unit tests and a
+  device check with Ad Inspector. PR #42 covers the banner view itself; PR #4 is now superseded.
+- Banner waits 30s after launch (`OrbitExperience.canShowAds`). Keep or shorten?
+- Mediation adapter packages track `main` and `Package.resolved` is empty, so builds can differ.
 - README improvement priorities (UI smoke tests, smaller feature files, a11y/localization checks).
 
 ## Pick up here
@@ -44,4 +49,4 @@ On a Mac: build and run unit tests (commands above), capture Today, Inbox, Upcom
 light and dark before and after the GUI pass, then check WCAG AA contrast of secondary text on the
 new fills. Then triage the open PRs and continue Things 3 parity.
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-22_
