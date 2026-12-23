@@ -58,22 +58,49 @@ private enum OrbitAdConfig {
     }
 }
 
-enum OrbitAds {
-    @MainActor private static var hasStartedMonetization = false
-    @MainActor private static var isStartingMonetization = false
-    @MainActor private static var isResolvingConsent = false
+/// Decides whether ad setup may run at all.
+enum OrbitAdEligibility {
+    /// Setup shows consent and tracking prompts, so it must wait until onboarding is finished
+    /// and the App Store entitlement is known, and must never run for someone who bought
+    /// Remove Ads.
+    static func shouldPrepareAds(
+        hasCompletedOnboarding: Bool,
+        isEntitlementResolved: Bool,
+        hasRemovedAds: Bool
+    ) -> Bool {
+        hasCompletedOnboarding && isEntitlementResolved && !hasRemovedAds
+    }
+}
 
-    /// Posted when ad requests become possible (consent resolved, SDK started).
+/// Resumes a continuation once, for whichever of several callers gets there first.
+@MainActor
+private final class OrbitResumeOnce {
+    private var continuation: CheckedContinuation<Void, Never>?
+
+    init(_ continuation: CheckedContinuation<Void, Never>) {
+        self.continuation = continuation
+    }
+
+    func resume() {
+        continuation?.resume()
+        continuation = nil
+    }
+}
+
+enum OrbitAds {
+    /// Longest wait for mediation adapters before the banner may load. The SDK itself waits up
+    /// to 30 seconds for a slow adapter; one that finishes late joins later requests.
+    private static let adapterStartTimeout: Duration = .seconds(4)
+
+    @MainActor private static var isPreparing = false
+    @MainActor private static var hasStartedMonetization = false
+
+    /// Posted when ad requests become possible, or when the privacy choice changes.
     static let readyNotification = Notification.Name("OrbitAds.readyForLoads")
 
-    /// Set once UMP consent and the ATT prompt have been resolved for this launch.
-    @MainActor
-    private(set) static var hasResolvedConsent = false
-
-    /// Ads may be requested only after consent is resolved and the consent SDK allows it.
+    /// Ads may be requested only while the consent SDK allows it.
     @MainActor
     static var canLoadAds: Bool {
-        guard hasResolvedConsent else { return false }
         #if canImport(UserMessagingPlatform)
         return ConsentInformation.shared.canRequestAds
         #else
@@ -94,24 +121,70 @@ enum OrbitAds {
     static func presentPrivacyOptions() {
         #if canImport(UserMessagingPlatform)
         guard let root = UIApplication.shared.adPresentationHostViewController else { return }
-        ConsentForm.presentPrivacyOptionsForm(from: root) { _ in }
+        ConsentForm.presentPrivacyOptionsForm(from: root) { _ in
+            Task { @MainActor in
+                // The new choice can allow or stop ad requests, so re-check both ways.
+                NotificationCenter.default.post(name: readyNotification, object: nil)
+                prepareIfNeeded()
+            }
+        }
         #endif
     }
 
-    /// Gathers consent (UMP), then asks for tracking permission (ATT), then lets the banner load.
-    /// Runs only after onboarding so system prompts never cover the first-run experience.
+    /// Safe to call at any time and as often as needed: at launch, when the entitlement check or
+    /// onboarding finishes, and whenever the app becomes active. The last one is the retry path
+    /// when consent could not be gathered, for example because the device was offline.
     @MainActor
-    static func resolveConsentAndTrackingIfNeeded() async {
-        guard !hasResolvedConsent, !isResolvingConsent else { return }
-        guard OrbitExperience.shared.hasCompletedOnboarding else { return }
-        isResolvingConsent = true
-        defer { isResolvingConsent = false }
+    static func prepareIfNeeded() {
+        guard isEligible, !hasStartedMonetization, !isPreparing else { return }
+        isPreparing = true
+        Task { @MainActor in
+            await prepare()
+            isPreparing = false
+        }
+    }
+
+    @MainActor
+    private static var isEligible: Bool {
+        OrbitAdEligibility.shouldPrepareAds(
+            hasCompletedOnboarding: OrbitExperience.shared.hasCompletedOnboarding,
+            isEntitlementResolved: OrbitMonetizationKeys.entitlementResolved,
+            hasRemovedAds: UserDefaults.standard.bool(forKey: OrbitMonetizationKeys.adsRemovedEntitlement)
+        )
+    }
+
+    /// Order matters: consent (UMP), then tracking permission (ATT), then the SDK. Mediation
+    /// adapters read the consent state when they start, so they must not start before it is known.
+    @MainActor
+    private static func prepare() async {
+        // Lets the first screen settle before any system prompt.
+        try? await Task.sleep(for: .milliseconds(600))
+        // Prompts need an active app; becoming active calls prepareIfNeeded() again.
+        guard UIApplication.shared.applicationState == .active else { return }
 
         await gatherConsentIfRequired()
         await requestTrackingAuthorizationIfNeeded()
 
-        hasResolvedConsent = true
-        startAdManagersIfAllowed()
+        guard canLoadAds else { return }
+        await startSDK()
+        hasStartedMonetization = true
+        NotificationCenter.default.post(name: readyNotification, object: nil)
+    }
+
+    /// Returns when every adapter has started or `adapterStartTimeout` passes, whichever is first.
+    @MainActor
+    private static func startSDK() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let once = OrbitResumeOnce(continuation)
+            Task { @MainActor in
+                _ = await MobileAds.shared.start()
+                once.resume()
+            }
+            Task { @MainActor in
+                try? await Task.sleep(for: adapterStartTimeout)
+                once.resume()
+            }
+        }
     }
 
     @MainActor
@@ -120,6 +193,7 @@ enum OrbitAds {
         let parameters = RequestParameters()
         parameters.isTaggedForUnderAgeOfConsent = false
 
+        // On failure `canRequestAds` still reflects the choice saved by an earlier launch.
         await withCheckedContinuation { continuation in
             ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { _ in
                 continuation.resume()
@@ -143,7 +217,6 @@ enum OrbitAds {
         _ = await ATTrackingManager.requestTrackingAuthorization()
     }
 
-
     @MainActor
     static var isSDKStarted: Bool { hasStartedMonetization }
 
@@ -162,54 +235,6 @@ enum OrbitAds {
         }
         print("OrbitAds: launch mode = \(OrbitAdRuntimeOptions.useTestAds ? "test" : "production")")
         #endif
-    }
-
-    @MainActor
-    static func startMonetizationAfterLaunchIfNeeded() async {
-        guard !hasStartedMonetization, !isStartingMonetization else { return }
-        isStartingMonetization = true
-
-        try? await Task.sleep(for: .milliseconds(600))
-        guard !Task.isCancelled else {
-            isStartingMonetization = false
-            return
-        }
-
-        _ = await MobileAds.shared.start()
-        isStartingMonetization = false
-        hasStartedMonetization = true
-        startAdManagersIfAllowed()
-    }
-
-    @MainActor
-    static func entitlementDidResolve() {
-        // Entitlements may finish loading before or after the Mobile Ads SDK starts.
-        // Re-attempt startup so a late StoreKit response cannot leave ads permanently idle.
-        if hasStartedMonetization {
-            startAdManagersIfAllowed()
-        } else {
-            Task { @MainActor in
-                await startMonetizationAfterLaunchIfNeeded()
-            }
-        }
-    }
-
-    @MainActor
-    private static func startAdManagersIfAllowed() {
-        guard hasResolvedConsent else {
-            Task { @MainActor in await resolveConsentAndTrackingIfNeeded() }
-            return
-        }
-        NotificationCenter.default.post(name: readyNotification, object: nil)
-    }
-
-    @MainActor
-    static func onboardingDidComplete() {
-        // Consent and tracking prompts run now that onboarding is finished, then ads start.
-        Task { @MainActor in
-            await resolveConsentAndTrackingIfNeeded()
-            startAdManagersIfAllowed()
-        }
     }
 
     #if DEBUG

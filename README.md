@@ -65,3 +65,7 @@ Production ad units configured in `Orbit Tasks/OrbitAds.swift`:
 - Banner (the only ad format, fixed 320x50): `ca-app-pub-9917450718827221/5504772107`
 
 The AdMob application ID is in `OrbitTasks-Info.plist`. Debug builds default to Google's test units; release builds use production units unless the test override is enabled. Actual serving still depends on AdMob unit status, consent/privacy requirements, inventory, and valid app configuration. Verify production serving on a release-like device build with Ad Inspector; simulator test ads do not prove production serving.
+
+Startup order is fixed: onboarding and the entitlement check finish, then consent (UMP), then the tracking prompt (ATT), then the Mobile Ads SDK and its mediation adapters (Unity Ads, InMobi, Liftoff Monetize), with a 4-second limit on waiting for slow adapters. If consent cannot be gathered, for example offline, it is retried when the app next becomes active.
+
+`SKAdNetworkItems` in `OrbitTasks-Info.plist` is the union of the lists published by [Google](https://developers.google.com/admob/ios/3p-skadnetworks), [Unity](https://skan.mz.unity3d.com/v3/partner/skadnetworks.plist.json), [InMobi](https://www.inmobi.com/skadnetworkids.xml) and [Liftoff](https://vungle-static-assets.s3.amazonaws.com/dashboard/admin/prod/skadnetworkids.xml). Refresh it when adding a network or updating adapters.

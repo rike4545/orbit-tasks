@@ -95,11 +95,11 @@ struct RootView: View {
         .fullScreenCover(isPresented: onboardingBinding) {
             OrbitOnboardingView {
                 experience.completeOnboarding()
-                Task { @MainActor in OrbitAds.onboardingDidComplete() }
+                OrbitAds.prepareIfNeeded()
             }
         }
         .task {
-            await OrbitAds.startMonetizationAfterLaunchIfNeeded()
+            OrbitAds.prepareIfNeeded()
         }
         .onChange(of: router.requestedSection) { _, section in
             guard let section else { return }
@@ -126,7 +126,7 @@ struct RootView: View {
             set: { presented in
                 if presented == false, experience.shouldShowOnboarding {
                     experience.completeOnboarding()
-                    Task { @MainActor in OrbitAds.onboardingDidComplete() }
+                    OrbitAds.prepareIfNeeded()
                 }
             }
         )

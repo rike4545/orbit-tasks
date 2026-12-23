@@ -34,6 +34,8 @@ struct Orbit_TasksApp: App {
                 .modelContainer(container)
                 .onChange(of: scenePhase) { _, newPhase in
                     switch newPhase {
+                    case .active:
+                        OrbitAds.prepareIfNeeded()
                     case .background:
                         OrbitSpotlight.reindex()
                     default:
