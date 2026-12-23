@@ -7,11 +7,14 @@ keep this file technical — no credentials, business plans or private notes.
 ## Current focus
 - GUI pass from `docs/DESIGN_REVIEW.md`: solid system fills for cards, rows and the timeline;
   material kept only on the toast and bars; simpler hero card; no decorative background circle.
-  Unverified: edited on Linux, not built or screenshotted yet.
-- Close the feature gap with Things 3 (open PR #6) without adding in-app purchases.
+  Builds in CI; not screenshotted yet.
+- Close the feature gap with Things 3 without adding in-app purchases.
 - Keep monetization to one fixed 320x50 banner (`Orbit Tasks/OrbitAds.swift`). The slot now shows
   only after an ad fills, collapses on no-fill, retries with capped backoff (8s to 300s), and is
-  labelled for VoiceOver. Unverified: edited on Linux, not built or run on a simulator yet.
+  labelled for VoiceOver (PR #42).
+- Ads start through `OrbitAds.prepareIfNeeded`: consent, ATT, then SDK; buyers are never prompted;
+  offline consent is retried (PR #43). Both PRs pass the CI build and unit tests; run the device
+  checks listed in them, with Ad Inspector, before the next release.
 
 ## Decisions locked
 - No in-app purchases; ad-supported only (PR #27). Never describe the app as "free" anywhere (PR #28).
@@ -37,13 +40,13 @@ serving needs a release-like device build checked with Ad Inspector.
 ## Open questions / deferred
 - `OrbitPurchaseManager` still checks the old `orbit.remove_ads` entitlement so past buyers stay
   ad-free. Keep (honors prior purchases) or remove with its tests?
-- Open PRs to triage: #4 AdMob hardening, #5 Firebase Analytics, #7 calendar agenda,
-  #11 CI minutes, #13 Dependabot auto-merge, #34 claude-code-action bump.
-- AdMob startup reworked (`OrbitAds.prepareIfNeeded`): consent, ATT, then SDK; buyers are never
-  prompted; offline consent is retried. Unverified: edited on Linux, needs build, unit tests and a
-  device check with Ad Inspector. PR #42 covers the banner view itself; PR #4 is now superseded.
+- Open PRs to triage: #4 AdMob hardening (superseded by #42 and #43, close it), #5 Firebase
+  Analytics, #7 calendar agenda, #13 Dependabot auto-merge, #36 security review skill,
+  #39 AGENTS.md, #41 claude-code-action bump.
 - Banner waits 30s after launch (`OrbitExperience.canShowAds`). Keep or shorten?
-- Mediation adapter packages track `main` and `Package.resolved` is empty, so builds can differ.
+- Mediation adapter packages track `main`; `Package.resolved` holds them at fixed commits. Update
+  them in Xcode on purpose, then commit that file.
+- `osv-scan` fails while the account's GitHub Actions artifact storage is full.
 - README improvement priorities (UI smoke tests, smaller feature files, a11y/localization checks).
 
 ## Pick up here
@@ -51,4 +54,4 @@ On a Mac: build and run unit tests (commands above), capture Today, Inbox, Upcom
 light and dark before and after the GUI pass, then check WCAG AA contrast of secondary text on the
 new fills. Then triage the open PRs and continue Things 3 parity.
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-23_
