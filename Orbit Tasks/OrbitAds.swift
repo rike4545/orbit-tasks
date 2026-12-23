@@ -262,7 +262,21 @@ enum OrbitAds {
     #endif
 }
 
+/// Retry schedule for banners that fail to fill: 8s, then doubling, capped at 5 minutes.
+/// Repeated no-fill responses should back off rather than re-request every few seconds.
+enum OrbitBannerRetryPolicy {
+    static let initialDelaySeconds: Double = 8
+    static let maxDelaySeconds: Double = 300
+
+    static func nextDelaySeconds(after delaySeconds: Double) -> Double {
+        min(max(delaySeconds * 2, initialDelaySeconds), maxDelaySeconds)
+    }
+}
+
 struct OrbitBannerAd: View {
+    /// Reports `true` once an ad has filled and `false` when a load fails.
+    var onFillChange: (Bool) -> Void = { _ in }
+
     @State private var availableWidth: CGFloat = 0
 
     var body: some View {
@@ -273,26 +287,27 @@ struct OrbitBannerAd: View {
                     availableWidth = newWidth
                 }
         }
-        .frame(height: bannerHeight)
+        .frame(height: OrbitBannerAd.height)
         .overlay {
-            if availableWidth >= 320 {
+            if availableWidth >= AdSizeBanner.size.width {
                 OrbitBannerAdRepresentable(
                     adUnitID: OrbitAdConfig.bannerAdUnitID,
-                    adSize: AdSizeBanner
+                    adSize: AdSizeBanner,
+                    onFillChange: onFillChange
                 )
-                .frame(width: AdSizeBanner.size.width, height: bannerHeight)
+                .frame(width: AdSizeBanner.size.width, height: OrbitBannerAd.height)
             }
         }
     }
 
-    private var bannerHeight: CGFloat {
-        max(AdSizeBanner.size.height, 50)
-    }
+    /// The fixed standard banner height (320x50).
+    static let height: CGFloat = AdSizeBanner.size.height
 }
 
 private struct OrbitBannerAdRepresentable: UIViewRepresentable {
     let adUnitID: String
     let adSize: AdSize
+    let onFillChange: (Bool) -> Void
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -303,11 +318,14 @@ private struct OrbitBannerAdRepresentable: UIViewRepresentable {
         bannerView.adUnitID = adUnitID
         bannerView.rootViewController = UIApplication.shared.adPresentationHostViewController
         bannerView.delegate = context.coordinator
+        context.coordinator.onFillChange = onFillChange
         context.coordinator.load(bannerView, force: true)
         return bannerView
     }
 
     func updateUIView(_ bannerView: BannerView, context: Context) {
+        context.coordinator.onFillChange = onFillChange
+
         var shouldForceLoad = false
 
         if bannerView.adUnitID != adUnitID {
@@ -327,13 +345,19 @@ private struct OrbitBannerAdRepresentable: UIViewRepresentable {
         context.coordinator.load(bannerView, force: shouldForceLoad)
     }
 
+    static func dismantleUIView(_ bannerView: BannerView, coordinator: Coordinator) {
+        coordinator.cancelRetry()
+    }
+
     final class Coordinator: NSObject, BannerViewDelegate {
+        var onFillChange: (Bool) -> Void = { _ in }
+
         private var lastRequestedSignature: String = ""
-        private var lastLoadAt = Date.distantPast
+        private var retryDelaySeconds = OrbitBannerRetryPolicy.initialDelaySeconds
+        private var retryTask: Task<Void, Never>?
 
         func load(_ bannerView: BannerView, force: Bool) {
             let signature = "\(bannerView.adUnitID ?? "")|\(bannerView.adSize.size.width)x\(bannerView.adSize.size.height)"
-            let now = Date()
 
             // Guard against repetitive load thrash from rapid SwiftUI updates.
             if !force && signature == lastRequestedSignature {
@@ -341,14 +365,22 @@ private struct OrbitBannerAdRepresentable: UIViewRepresentable {
             }
 
             lastRequestedSignature = signature
-            lastLoadAt = now
             bannerView.load(Request())
+        }
+
+        func cancelRetry() {
+            retryTask?.cancel()
+            retryTask = nil
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
             #if DEBUG
             print("OrbitAds: banner loaded (\(bannerView.adUnitID ?? "unknown"))")
             #endif
+
+            cancelRetry()
+            retryDelaySeconds = OrbitBannerRetryPolicy.initialDelaySeconds
+            reportFill(true)
         }
 
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: any Error) {
@@ -356,32 +388,54 @@ private struct OrbitBannerAdRepresentable: UIViewRepresentable {
             print("OrbitAds: banner failed (\(bannerView.adUnitID ?? "unknown")): \(error.localizedDescription)")
             #endif
 
-            lastRequestedSignature = ""
-            Task { @MainActor [weak self, weak bannerView] in
-                try? await Task.sleep(for: .seconds(8))
+            // Keeps `lastRequestedSignature`, so the view update this triggers cannot
+            // request again before the retry delay has passed.
+            reportFill(false)
+
+            let delay = retryDelaySeconds
+            retryDelaySeconds = OrbitBannerRetryPolicy.nextDelaySeconds(after: delay)
+
+            cancelRetry()
+            retryTask = Task { @MainActor [weak self, weak bannerView] in
+                try? await Task.sleep(for: .seconds(delay))
                 guard !Task.isCancelled, let self, let bannerView else { return }
-                self.load(bannerView, force: false)
+                self.load(bannerView, force: true)
+            }
+        }
+
+        private func reportFill(_ filled: Bool) {
+            Task { @MainActor [weak self] in
+                self?.onFillChange(filled)
             }
         }
     }
 }
 
-/// Bottom-of-screen slot: the fixed 320x50 banner, shown once consent allows ad requests.
+/// Bottom-of-screen slot: the fixed 320x50 banner, shown once consent allows ad requests
+/// and only while an ad is actually filled, so a no-fill never leaves an empty bar.
 @MainActor
 struct OrbitAdSlotView: View {
     @State private var isReady = false
+    @State private var hasFilled = false
 
     var body: some View {
         ZStack {
             // A real, zero-height view, so `.onAppear` and `.onReceive` always run.
             Color.clear.frame(height: 0)
             if isReady {
-                OrbitBannerAd()
+                // Stays in the hierarchy while collapsed, so the banner can still load.
+                OrbitBannerAd(onFillChange: { filled in hasFilled = filled })
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(.ultraThinMaterial)
+                    .frame(height: hasFilled ? nil : 0)
+                    .clipped()
+                    .accessibilityHidden(!hasFilled)
             }
         }
+        .animation(.easeOut(duration: 0.2), value: hasFilled)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L10n.string("ads.label"))
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: OrbitAds.readyNotification)) { _ in
             refresh()
