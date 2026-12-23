@@ -363,8 +363,9 @@ private struct OrbitBannerAdRepresentable: UIViewRepresentable {
             print("OrbitAds: banner failed (\(bannerView.adUnitID ?? "unknown")): \(error.localizedDescription)")
             #endif
 
+            // Keeps `lastRequestedSignature`, so the view update this triggers cannot
+            // request again before the retry delay has passed.
             reportFill(false)
-            lastRequestedSignature = ""
 
             let delay = retryDelaySeconds
             retryDelaySeconds = OrbitBannerRetryPolicy.nextDelaySeconds(after: delay)
@@ -373,7 +374,7 @@ private struct OrbitBannerAdRepresentable: UIViewRepresentable {
             retryTask = Task { @MainActor [weak self, weak bannerView] in
                 try? await Task.sleep(for: .seconds(delay))
                 guard !Task.isCancelled, let self, let bannerView else { return }
-                self.load(bannerView, force: false)
+                self.load(bannerView, force: true)
             }
         }
 
