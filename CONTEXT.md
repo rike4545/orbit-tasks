@@ -12,7 +12,8 @@ keep this file technical — no credentials, business plans or private notes.
 - Keep monetization to one fixed 320x50 banner (`Orbit Tasks/OrbitAds.swift`). One shared
   banner (`OrbitBannerController`) preloads as soon as ads are allowed and moves between screens, so
   switching never destroys a load. Slot shows once filled; first-load failures back off 8s to 300s.
-  Needs a device check: time to first ad, and rapid tab/sidebar switching during load.
+  `OrbitTabSwitchUITests` covers rapid tab switching (run by hand; not in CI). Still needs a device
+  check: time to first ad, and sidebar switching on iPad.
 
 ## Decisions locked
 - No in-app purchases; ad-supported only (PR #27). Never describe the app as "free" anywhere (PR #28).

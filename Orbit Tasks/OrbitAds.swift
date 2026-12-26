@@ -484,6 +484,7 @@ private struct OrbitAdSlotView: View {
             .background(.ultraThinMaterial)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(L10n.string("ads.label"))
+            .accessibilityIdentifier("orbit.adBanner")
     }
 }
 
