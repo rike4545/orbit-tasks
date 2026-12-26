@@ -89,6 +89,7 @@ struct FocusNowView: View {
             }
         }
         .navigationTitle("Focus")
+        .orbitAdPlacement()
         .onReceive(ticker) { dt in
             now = dt
         }

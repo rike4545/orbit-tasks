@@ -9,12 +9,16 @@ keep this file technical — no credentials, business plans or private notes.
   material kept only on the toast and bars; simpler hero card; no decorative background circle.
   Unverified: edited on Linux, not built or screenshotted yet.
 - Close the feature gap with Things 3 (open PR #6) without adding in-app purchases.
-- Keep monetization to one fixed 320x50 banner (`Orbit Tasks/OrbitAds.swift`). The slot now shows
-  only after an ad fills, collapses on no-fill, retries with capped backoff (8s to 300s), and is
-  labelled for VoiceOver. Unverified: edited on Linux, not built or run on a simulator yet.
+- Keep monetization to one fixed 320x50 banner (`Orbit Tasks/OrbitAds.swift`). One shared
+  banner (`OrbitBannerController`) preloads as soon as ads are allowed and moves between screens, so
+  switching never destroys a load. Slot shows once filled; first-load failures back off 8s to 300s.
+  `OrbitTabSwitchUITests` covers rapid tab switching (run by hand; not in CI). Still needs a device
+  check: time to first ad, and sidebar switching on iPad.
 
 ## Decisions locked
 - No in-app purchases; ad-supported only (PR #27). Never describe the app as "free" anywhere (PR #28).
+- No launch delay before the banner; adapters get at most 1s before the first request.
+- Every full screen uses `.orbitAdPlacement()`; modal forms (task/area/project/tag editors, onboarding) stay ad-free.
 - Banner only, standard 320x50, no native/interstitial/app-open/rewarded formats (PRs #32, #33).
 - Xcode 27 / iOS 27 SDK is the primary toolchain; deployment target stays iOS 26.2; Swift 6 mode.
 
@@ -42,7 +46,6 @@ serving needs a release-like device build checked with Ad Inspector.
 - AdMob startup reworked (`OrbitAds.prepareIfNeeded`): consent, ATT, then SDK; buyers are never
   prompted; offline consent is retried. Unverified: edited on Linux, needs build, unit tests and a
   device check with Ad Inspector. PR #42 covers the banner view itself; PR #4 is now superseded.
-- Banner waits 30s after launch (`OrbitExperience.canShowAds`). Keep or shorten?
 - Mediation adapter packages track `main` and `Package.resolved` is empty, so builds can differ.
 - README improvement priorities (UI smoke tests, smaller feature files, a11y/localization checks).
 
@@ -51,4 +54,4 @@ On a Mac: build and run unit tests (commands above), capture Today, Inbox, Upcom
 light and dark before and after the GUI pass, then check WCAG AA contrast of secondary text on the
 new fills. Then triage the open PRs and continue Things 3 parity.
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-26_

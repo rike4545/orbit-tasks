@@ -67,6 +67,7 @@ struct AttachmentLibraryView: View {
             }
         }
         .navigationTitle("Library")
+        .orbitAdPlacement()
         .searchable(text: $query, prompt: "Filename, OCR text, task title…")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

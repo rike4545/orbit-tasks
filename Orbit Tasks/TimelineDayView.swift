@@ -59,6 +59,7 @@ struct TimelineDayView: View {
             }
         }
         .navigationTitle(DateHelpers.dayString(day))
+        .orbitAdPlacement()
         .navigationBarTitleDisplayMode(.inline)
     }
 
