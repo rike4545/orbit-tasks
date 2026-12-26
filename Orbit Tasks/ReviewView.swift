@@ -100,6 +100,7 @@ struct ReviewView: View {
             }
         }
         .navigationTitle("Review")
+        .orbitAdPlacement()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {

@@ -17,6 +17,7 @@ keep this file technical — no credentials, business plans or private notes.
 ## Decisions locked
 - No in-app purchases; ad-supported only (PR #27). Never describe the app as "free" anywhere (PR #28).
 - No launch delay before the banner; adapters get at most 1s before the first request.
+- Every full screen uses `.orbitAdPlacement()`; modal forms (task/area/project/tag editors, onboarding) stay ad-free.
 - Banner only, standard 320x50, no native/interstitial/app-open/rewarded formats (PRs #32, #33).
 - Xcode 27 / iOS 27 SDK is the primary toolchain; deployment target stays iOS 26.2; Swift 6 mode.
 

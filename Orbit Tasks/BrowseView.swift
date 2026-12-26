@@ -241,6 +241,7 @@ struct AreaDetailView: View {
             }
         }
         .navigationTitle(area.name)
+        .orbitAdPlacement()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showAddProject = true } label: { Image(systemName: "plus") }
@@ -389,6 +390,7 @@ struct ProjectDetailView: View {
             }
         }
         .navigationTitle(project.name)
+        .orbitAdPlacement()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -513,6 +515,7 @@ struct TagDetailView: View {
             }
         }
         .navigationTitle("#\(tag.name)")
+        .orbitAdPlacement()
     }
 
     private func toggleDone(_ task: OrbitTask) {
