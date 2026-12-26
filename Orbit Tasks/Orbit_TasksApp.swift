@@ -21,7 +21,6 @@ struct Orbit_TasksApp: App {
     init() {
         FirebaseBootstrap.configureIfAvailable()
         OrbitAds.configureSDKForLaunch()
-        OrbitExperience.shared.beginSession()
     }
 
     var body: some Scene {
