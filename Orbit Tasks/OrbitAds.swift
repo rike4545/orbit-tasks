@@ -426,7 +426,12 @@ struct OrbitAdSlotView: View {
             Color.clear.frame(height: 0)
             if isReady {
                 // Stays in the hierarchy while collapsed, so the banner can still load.
-                OrbitBannerAd(onFillChange: { filled in hasFilled = filled })
+                VStack(spacing: 4) {
+                    Text(L10n.string("ads.label"))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    OrbitBannerAd(onFillChange: { filled in hasFilled = filled })
+                }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(.ultraThinMaterial)
