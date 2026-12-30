@@ -322,11 +322,13 @@ private struct NativeAdRepresentable: UIViewRepresentable {
         stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
         adView.addSubview(stack)
+        // One point clear of the edges. The SDK checks that every part lies inside
+        // the ad view, and rounding can put a part on the edge just outside it.
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: adView.topAnchor),
-            stack.leadingAnchor.constraint(equalTo: adView.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: adView.trailingAnchor),
-            stack.bottomAnchor.constraint(equalTo: adView.bottomAnchor)
+            stack.topAnchor.constraint(equalTo: adView.topAnchor, constant: 1),
+            stack.leadingAnchor.constraint(equalTo: adView.leadingAnchor, constant: 1),
+            stack.trailingAnchor.constraint(equalTo: adView.trailingAnchor, constant: -1),
+            stack.bottomAnchor.constraint(equalTo: adView.bottomAnchor, constant: -1)
         ])
 
         adView.headlineView = headline
