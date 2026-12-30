@@ -46,7 +46,7 @@ private enum OrbitAdRuntimeOptions {
 private enum OrbitAdConfig {
     static let productionBannerAdUnitID = "ca-app-pub-9917450718827221/5504772107"
 #if DEBUG
-    static let testBannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
+    static let testBannerAdUnitID = "ca-app-pub-3940256099942544/2934735716"
 #endif
 
     static var bannerAdUnitID: String {
