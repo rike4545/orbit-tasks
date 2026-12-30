@@ -9,13 +9,14 @@ keep this file technical — no credentials, business plans or private notes.
   material kept only on the toast and bars; simpler hero card; no decorative background circle.
   Unverified: edited on Linux, not built or screenshotted yet.
 - Close the feature gap with Things 3 (open PR #6) without adding in-app purchases.
-- Keep monetization to one fixed 320x50 banner (`Orbit Tasks/OrbitAds.swift`). The slot now shows
+- Monetization: the fixed 320x50 banner (`Orbit Tasks/OrbitAds.swift`) and a native card on Today. The slot now shows
   only after an ad fills, collapses on no-fill, retries with capped backoff (8s to 300s), and is
   labelled for VoiceOver. Unverified: edited on Linux, not built or run on a simulator yet.
 
 ## Decisions locked
+- Native ads are back alongside the 320x50 banner (owner decision, December 30, 2026). They load right after consent, a card shows only once its ad is ready, and an unused ad is replaced after 55 minutes (`NativeAds.swift`).
 - No in-app purchases; ad-supported only (PR #27). Never describe the app as "free" anywhere (PR #28).
-- Banner only, standard 320x50, no native/interstitial/app-open/rewarded formats (PRs #32, #33).
+- Banners stay at the standard 320x50; no interstitial/app-open/rewarded formats (PRs #32, #33).
 - Xcode 27 / iOS 27 SDK is the primary toolchain; deployment target stays iOS 26.2; Swift 6 mode.
 
 ## Verify (run before calling anything done)

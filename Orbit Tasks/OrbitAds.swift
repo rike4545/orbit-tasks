@@ -125,6 +125,7 @@ enum OrbitAds {
             Task { @MainActor in
                 // The new choice can allow or stop ad requests, so re-check both ways.
                 NotificationCenter.default.post(name: readyNotification, object: nil)
+                NativeAdStore.shared.accessChanged()
                 prepareIfNeeded()
             }
         }
@@ -168,6 +169,7 @@ enum OrbitAds {
         guard canLoadAds else { return }
         await startSDK()
         hasStartedMonetization = true
+        NativeAdStore.shared.preload()
         NotificationCenter.default.post(name: readyNotification, object: nil)
     }
 

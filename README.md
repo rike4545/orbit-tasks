@@ -62,7 +62,8 @@ The compact layout uses the familiar tab bar. Regular-width environments use a s
 
 Production ad units configured in `Orbit Tasks/OrbitAds.swift`:
 
-- Banner (the only ad format, fixed 320x50): `ca-app-pub-9917450718827221/5504772107`
+- Banner (fixed 320x50): `ca-app-pub-9917450718827221/5504772107`
+- Native card on Today (`NativeAds.swift`): `ca-app-pub-9917450718827221/3957388738`
 
 The AdMob application ID is in `OrbitTasks-Info.plist`. Debug builds default to Google's test units; release builds use production units unless the test override is enabled. Actual serving still depends on AdMob unit status, consent/privacy requirements, inventory, and valid app configuration. Verify production serving on a release-like device build with Ad Inspector; simulator test ads do not prove production serving.
 
