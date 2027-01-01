@@ -3,8 +3,10 @@
 1. Read `CONTEXT.md` before starting. It holds the current focus, locked decisions and the
    build/test commands.
 2. Standing rules:
-   - Ads: one fixed 320x50 banner only. Do not add native, interstitial, app-open, rewarded or
-     adaptive/large banner ads.
+   - Ads: fixed 320x50 banners and native ad cards (`NativeAds.swift`) only. Do not add
+     interstitial, app-open, rewarded or adaptive/large banner ads.
+   - Label paid content in plain sight: "Advertisement" above banners, the "Ad" badge on native
+     ads, "Paid link" beside every link that can earn money.
    - Never describe the app as free (app copy, README, store text, PR descriptions, code comments).
    - Do not request or trigger Codex reviews (e.g. "@codex review") on pull requests.
    - Prefer complete, compiling file replacements over fragments; no placeholder or

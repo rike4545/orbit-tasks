@@ -46,7 +46,7 @@ private enum OrbitAdRuntimeOptions {
 private enum OrbitAdConfig {
     static let productionBannerAdUnitID = "ca-app-pub-9917450718827221/5504772107"
 #if DEBUG
-    static let testBannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
+    static let testBannerAdUnitID = "ca-app-pub-3940256099942544/2934735716"
 #endif
 
     static var bannerAdUnitID: String {
@@ -125,6 +125,7 @@ enum OrbitAds {
             Task { @MainActor in
                 // The new choice can allow or stop ad requests, so re-check both ways.
                 NotificationCenter.default.post(name: readyNotification, object: nil)
+                NativeAdStore.shared.accessChanged()
                 prepareIfNeeded()
             }
         }
@@ -168,6 +169,7 @@ enum OrbitAds {
         guard canLoadAds else { return }
         await startSDK()
         hasStartedMonetization = true
+        NativeAdStore.shared.preload()
         NotificationCenter.default.post(name: readyNotification, object: nil)
     }
 
@@ -424,7 +426,12 @@ struct OrbitAdSlotView: View {
             Color.clear.frame(height: 0)
             if isReady {
                 // Stays in the hierarchy while collapsed, so the banner can still load.
-                OrbitBannerAd(onFillChange: { filled in hasFilled = filled })
+                VStack(spacing: 4) {
+                    Text(L10n.string("ads.label"))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    OrbitBannerAd(onFillChange: { filled in hasFilled = filled })
+                }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(.ultraThinMaterial)

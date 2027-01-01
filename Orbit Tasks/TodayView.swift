@@ -71,6 +71,7 @@ struct TodayView: View {
 
     @AppStorage(OrbitCalendar.enabledKey) private var showCalendarEvents = false
     @ObservedObject private var calendar = OrbitCalendar.shared
+    @ObservedObject private var experience = OrbitExperience.shared
 
     private var todayEvents: [OrbitCalendarEvent] {
         _ = calendar.revision
@@ -164,6 +165,15 @@ struct TodayView: View {
                         sectionHeader(L10n.string("today.section.evening"), count: evening.count)
                     }
                 }
+
+                // After the last task, so it never sits among them.
+                if experience.canShowAds, NativeAdStore.shared.isReady("today") {
+                    Section {
+                        NativeAdCard(slot: "today", drawsBackground: false)
+                            .padding(.vertical, 6)
+                            .selectionDisabled()
+                    }
+                }
             }
         }
         .listStyle(.insetGrouped)
@@ -214,6 +224,7 @@ struct TodayView: View {
             .padding(.horizontal)
             .padding(.bottom, 8)
         }
+        .claimsNativeAd("today", when: experience.canShowAds && !visibleTasks.isEmpty)
         .orbitAdPlacement()
     }
 
